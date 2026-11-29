@@ -1,32 +1,56 @@
 #!/usr/bin/env bash
-# Tests de validation DNSSEC, à lancer depuis le CLIENT (10.10.10.10).
-#   ./test-dnssec.sh valid    -> attend NOERROR + flag AD + RRSIG
-#   ./test-dnssec.sh invalid  -> attend SERVFAIL (après 03-tamper-zone.sh break)
-set -uo pipefail
-RESOLVER="${RESOLVER:-10.10.10.20}"
-PRIMARY="${PRIMARY:-10.10.10.30}"
-PRIMARY_PORT="${PRIMARY_PORT:-53}"
-NAME="${NAME:-www.lab.test}"
-mode="${1:-valid}"
+# Tests DNSSEC de bout en bout, depuis le PC (comme scripts/test-bind9.sh).
+# Prérequis : vagrant up router client resolver primary secondary
+#             puis setup-primary.sh et setup-resolver.sh (voir dnssec/README.md)
+# Usage (depuis le dossier du dépôt) : bash dnssec/tests/test-dnssec.sh
+
+cd "$(dirname "$0")/../.." || exit 1
+
+pass=0
 fail=0
-check() { if eval "$2"; then echo "  [OK]    $1"; else echo "  [ECHEC] $1"; fail=1; fi; }
 
-out=$(dig @"$RESOLVER" "$NAME" A +dnssec +multiline)
-status=$(grep -oP 'status: \K[A-Z]+' <<<"$out")
-echo "== $mode : $NAME via $RESOLVER (status=$status)"
+# check <vm> <command> <expected-output> <description>
+check() {
+  vm="$1"; command="$2"; expected="$3"; label="$4"
+  out=$(vagrant ssh "$vm" -c "$command" 2>/dev/null | tr -d '\r')
+  if echo "$out" | grep -Eq -- "$expected"; then
+    echo "PASS  $label"; pass=$((pass+1))
+  else
+    echo "FAIL  $label"
+    echo "      Expected: $expected"
+    echo "      Received: $out"
+    fail=$((fail+1))
+  fi
+}
+flush() { vagrant ssh resolver -c "sudo unbound-control flush_zone lab.test >/dev/null; sudo unbound-control flush_bogus >/dev/null" >/dev/null 2>&1; }
 
-if [[ $mode == valid ]]; then
-    check "status NOERROR"              '[[ $status == NOERROR ]]'
-    check "flag AD (donnée authentifiée)" 'grep -qE "flags:[^;]* ad" <<<"$out"'
-    check "RRSIG présente"              'grep -q RRSIG <<<"$out"'
-    check "DNSKEY publiée par le Primary" 'dig @"$PRIMARY" -p "$PRIMARY_PORT" lab.test DNSKEY +short | grep -q "^257 "'
-elif [[ $mode == invalid ]]; then
-    check "status SERVFAIL (réponse rejetée)" '[[ $status == SERVFAIL ]]'
-    cd_out=$(dig @"$RESOLVER" "$NAME" A +cd +short)
-    check "avec +cd (sans validation) la fausse IP apparaît" '[[ -n $cd_out ]]'
-    echo "  Donnée falsifiée vue avec +cd : $cd_out"
-    echo "  Raison côté Resolver : sudo journalctl -u unbound | grep -i 'validation failure'"
-else
-    echo "Usage : $0 valid|invalid"; exit 2
-fi
-exit $fail
+echo "== Zone signée sur les serveurs autoritaires =="
+check primary   "dig @127.0.0.1 lab.test DNSKEY +short" "^257 3 13 " "Primary publie la KSK (257)"
+check primary   "dig @127.0.0.1 lab.test DNSKEY +short" "^256 3 13 " "Primary publie la ZSK (256)"
+check primary   "dig @127.0.0.1 www.lab.test A +dnssec +short" "^A 13 3 " "Primary signe www.lab.test (RRSIG)"
+check secondary "dig @127.0.0.1 www.lab.test A +dnssec +short" "^A 13 3 " "Secondary sert la zone signée"
+check primary   "sudo dnssec-verify -q -o lab.test /etc/bind/zones/db.lab.test.signed && echo VERIFY_OK" "VERIFY_OK" "dnssec-verify sur la zone signée"
+
+echo "== Validation par le Resolver (depuis le Client) =="
+flush
+check client "dig @10.10.10.20 www.lab.test A" "status: NOERROR" "Réponse valide acceptée (NOERROR)"
+check client "dig @10.10.10.20 www.lab.test A" "flags:[^;]* ad" "Flag AD présent (donnée authentifiée)"
+check client "dig @10.10.10.20 www.lab.test A +short" "^10\.10\.20\.30$" "Bonne adresse pour www.lab.test"
+check client "dig @10.10.10.20 nexistepas.lab.test A" "status: NXDOMAIN" "Nom inexistant : NXDOMAIN"
+check client "dig @10.10.10.20 nexistepas.lab.test A" "flags:[^;]* ad" "Non-existence prouvée et validée (NSEC + AD)"
+
+echo "== Scénario d'attaque : zone modifiée sans re-signature =="
+vagrant ssh primary -c "sudo bash /vagrant/dnssec/scripts/03-tamper-zone.sh break" >/dev/null 2>&1
+flush
+check primary "dig @127.0.0.1 www.lab.test A +short" "^10\.10\.10\.40$" "Le Primary sert la fausse adresse"
+check client  "dig @10.10.10.20 www.lab.test A" "status: SERVFAIL" "Réponse falsifiée rejetée (SERVFAIL)"
+check client  "dig @10.10.10.20 www.lab.test A +cd +short" "^10\.10\.10\.40$" "Sans validation (+cd) la fausse IP passerait"
+vagrant ssh primary -c "sudo bash /vagrant/dnssec/scripts/03-tamper-zone.sh restore" >/dev/null 2>&1
+flush
+check client "dig @10.10.10.20 www.lab.test A" "flags:[^;]* ad" "Après restauration : de nouveau validée"
+
+echo
+echo "================================"
+echo "Result: $pass passed, $fail failed"
+echo "================================"
+[ "$fail" -eq 0 ]

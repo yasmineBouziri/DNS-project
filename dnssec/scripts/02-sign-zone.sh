@@ -1,29 +1,34 @@
 #!/usr/bin/env bash
-# Signe la zone lab.test et produit l'ancre de confiance pour Unbound.
-# Usage : sudo ./02-sign-zone.sh [/etc/bind/zones/db.lab.test]
+# Signe la zone d'Ilef (installée par dns/bind9/setup-bind9.sh) et exporte l'ancre de confiance.
+# Usage : sudo bash 02-sign-zone.sh [/etc/bind/zones/db.lab.test]
 set -euo pipefail
+[[ $EUID -eq 0 ]] || { echo "À lancer avec sudo"; exit 1; }
 ZONE="${ZONE:-lab.test}"
 KEYDIR="${KEYDIR:-/etc/bind/keys}"
 ZONEFILE="${1:-/etc/bind/zones/db.$ZONE}"
 ZONEDIR="$(dirname "$ZONEFILE")"
 VALIDITY="${VALIDITY:-+2592000}"   # signatures valables 30 jours
+SHARED="${SHARED:-/vagrant/dnssec/generated}"
 
-named-checkzone "$ZONE" "$ZONEFILE"
+named-checkzone "$ZONE" "$ZONEFILE" >/dev/null
 
-# -S : smart signing (ajoute automatiquement les DNSKEY trouvées dans -K)
-# -N INCREMENT : incrémente le serial pour que le Secondary se mette à jour
-dnssec-signzone -S -K "$KEYDIR" -o "$ZONE" -N INCREMENT -e "$VALIDITY" \
+# -S : ajoute automatiquement les DNSKEY trouvées dans -K
+# -N unixtime : serial = date de signature, il augmente à chaque signature,
+#               donc le Secondary récupère toujours la nouvelle version.
+dnssec-signzone -q -S -K "$KEYDIR" -o "$ZONE" -N unixtime -e "$VALIDITY" \
     -d "$ZONEDIR" -f "$ZONEFILE.signed" "$ZONEFILE"
 
 # Vérification indépendante de toute la chaîne de signatures
-dnssec-verify -o "$ZONE" "$ZONEFILE.signed"
+dnssec-verify -q -o "$ZONE" "$ZONEFILE.signed"
 
-# Ancre de confiance = enregistrement DS de la KSK (fichier dsset-lab.test.)
 cp "$ZONEDIR/dsset-$ZONE." "$ZONEDIR/$ZONE.ds"
 chown bind:bind "$ZONEFILE.signed"
-echo
-echo "Zone signée : $ZONEFILE.signed"
-echo "Ancre de confiance (à copier sur le Resolver dans /etc/unbound/$ZONE.ds) :"
+
+# Partage de l'ancre avec le Resolver via le dossier synchronisé de Vagrant
+if [[ -d /vagrant ]]; then
+    mkdir -p "$SHARED"
+    cp "$ZONEDIR/$ZONE.ds" "$SHARED/$ZONE.ds"
+    echo "[DNSSEC] Ancre de confiance copiée dans $SHARED/$ZONE.ds"
+fi
+echo "[DNSSEC] Zone signée : $ZONEFILE.signed"
 cat "$ZONEDIR/$ZONE.ds"
-echo
-echo "Puis : sudo named-checkconf && sudo rndc reload $ZONE"

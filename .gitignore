@@ -1,3 +1,11 @@
-# Clés privées DNSSEC : ne jamais les publier
+
+.vagrant/
+
+*.key
 *.private
-K*.private
+*.srl
+*.csr
+*.pcap
+
+# DNSSEC : fichiers générés sur les VM (ancre de confiance, zone signée)
+dnssec/generated/
