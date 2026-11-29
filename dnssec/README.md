@@ -36,7 +36,7 @@ Fichiers des autres tâches :
 - `dns/bind9/primary/db.lab.test` et `named.conf.local` (Ilef) ne sont **pas modifiés dans le dépôt**.
   `setup-primary.sh` signe la zone installée et fait pointer la copie installée de
   `/etc/bind/named.conf.local` vers `db.lab.test.signed`.
-- `dns/unbound/lab.conf` (Malek) : seule la ligne temporaire `domain-insecure: "lab.test."` a été retirée,
+- `dns/unbound/lab.conf` (Yasmine, tâche 3) : seule la ligne temporaire `domain-insecure: "lab.test."` a été retirée,
   comme demandé dans `dns/unbound/README.md`. Le `forward-zone` vers le primary est conservé.
 
 ## Utilisation
@@ -52,7 +52,7 @@ L'ordre compte : le primary produit `dnssec/generated/lab.test.ds`, que le resol
 Les deux scripts peuvent être relancés sans risque (les clés sont réutilisées, le serial augmente,
 le secondary se met à jour).
 
-### Pour automatiser dans le Vagrantfile (à faire par la personne en charge de l'environnement)
+### Pour automatiser dans le Vagrantfile (à faire par Wala, responsable de l'environnement)
 
 ```ruby
 # bloc "primary", après le provisioner bind9-primary
