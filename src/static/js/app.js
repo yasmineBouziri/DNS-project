@@ -94,23 +94,37 @@
     // Update VM KPI & topology nodes when checked
     if (snap.vms_ok !== null && snap.vms_ok !== undefined) {
       const vms = snap.vms || {};
+      const vmsDisplay = snap.vms_display || {};
       document.querySelectorAll("[data-vm-state]").forEach((st) => {
         const vmName = st.getAttribute("data-vm-state");
         const dot = document.querySelector('[data-vm-dot="' + vmName + '"]');
+        const disp = vmsDisplay[vmName];
         const state = vms[vmName];
 
         if (!snap.vms_ok) {
           st.textContent = "erreur";
           if (dot) dot.className = "node-dot dot-err";
+        } else if (disp) {
+          st.textContent = disp.label;
+          if (dot) dot.className = "node-dot " + disp.dot;
         } else if (state === "running") {
-          st.textContent = "running";
+          st.textContent = "Opérationnelle";
           if (dot) dot.className = "node-dot dot-ok";
+        } else if (state === "saved") {
+          st.textContent = "Suspendue (saved)";
+          if (dot) dot.className = "node-dot dot-warn";
+        } else if (state === "poweroff" || state === "stopped" || state === "aborted") {
+          st.textContent = "Arrêtée (" + state + ")";
+          if (dot) dot.className = "node-dot dot-err";
+        } else if (state === "not_created" || state === "not created") {
+          st.textContent = "Non créée";
+          if (dot) dot.className = "node-dot dot-muted";
         } else if (state) {
           st.textContent = state;
           if (dot) dot.className = "node-dot dot-warn";
         } else {
-          st.textContent = "inconnu";
-          if (dot) dot.className = "node-dot dot-warn";
+          st.textContent = "Inconnu";
+          if (dot) dot.className = "node-dot dot-muted";
         }
       });
 
@@ -125,12 +139,15 @@
         if (!snap.vms_ok) {
           kpiVmPill.className = "pill pill-err";
           kpiVmPill.textContent = "Erreur";
-        } else if (snap.vms_running > 0) {
+        } else if (snap.vms_running > 0 && (snap.vms_saved || 0) === 0 && (snap.vms_stopped || 0) === 0) {
           kpiVmPill.className = "pill pill-ok";
-          kpiVmPill.textContent = "Actif";
-        } else {
+          kpiVmPill.textContent = "Opérationnel";
+        } else if (snap.vms_running > 0) {
           kpiVmPill.className = "pill pill-warn";
-          kpiVmPill.textContent = "Arrêtées";
+          kpiVmPill.textContent = "Partiel";
+        } else {
+          kpiVmPill.className = "pill pill-err";
+          kpiVmPill.textContent = "Indisponible";
         }
       }
     }
@@ -416,9 +433,32 @@
         : (detail.dns_result && detail.dns_result.error) || "Aucun résultat";
     }
     if (dnsDurEl) {
-      const ms = detail.dns_result ? detail.dns_result.duration_ms : 0;
+      const qms = detail.dns_result && detail.dns_result.dns_query_ms !== undefined && detail.dns_result.dns_query_ms !== null
+        ? detail.dns_result.dns_query_ms + " ms (VM)"
+        : (detail.dns_result ? detail.dns_result.duration_ms + " ms" : "0 ms");
       const tot = detail.duration_s !== null && detail.duration_s !== undefined ? " · " + detail.duration_s.toFixed(2) + " s" : "";
-      dnsDurEl.textContent = ms + " ms" + tot;
+      dnsDurEl.textContent = qms + tot;
+    }
+
+    const timingsBar = document.getElementById("stageTimingsBar");
+    const t = detail.timings || null;
+    if (timingsBar) {
+      if (t) {
+        timingsBar.classList.remove("hidden");
+        const setT = (k, val) => {
+          const node = timingsBar.querySelector('[data-timing="' + k + '"]');
+          if (node) node.textContent = val;
+        };
+        setT("prepare", t.prepare_and_start_s !== undefined && t.prepare_and_start_s !== null ? t.prepare_and_start_s.toFixed(2) + " s" : "—");
+        setT("dns_query", t.dns_query_ms !== undefined && t.dns_query_ms !== null ? t.dns_query_ms + " ms" : "—");
+        setT("dns_step", t.dns_step_s !== undefined && t.dns_step_s !== null ? t.dns_step_s.toFixed(2) + " s" : "—");
+        setT("stop", t.stop_s !== undefined && t.stop_s !== null ? t.stop_s.toFixed(2) + " s" : "—");
+        setT("transfer", t.transfer_s !== undefined && t.transfer_s !== null ? t.transfer_s.toFixed(2) + " s" : "—");
+        setT("validate", t.validate_s !== undefined && t.validate_s !== null ? t.validate_s.toFixed(2) + " s" : "—");
+        setT("total", t.total_s !== undefined && t.total_s !== null ? t.total_s.toFixed(2) + " s" : "—");
+      } else {
+        timingsBar.classList.add("hidden");
+      }
     }
 
     const selectedIdEl = document.getElementById("selectedTestId");
@@ -646,7 +686,7 @@
       } catch (_err) {
         // Retry on next interval
       }
-    }, 2000);
+    }, 1000);
   }
 
   if (progressBox) {

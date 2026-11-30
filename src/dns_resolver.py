@@ -142,7 +142,12 @@ def resolve_domain_on_vm(
     ns_arg = f"@{shlex.quote(nameserver)} " if nameserver else ""
     cmd = (
         "(resolvectl flush-caches >/dev/null 2>&1 || true) && "
-        f"dig +short {ns_arg}{shlex.quote(domain)} {shlex.quote(rdtype_upper)}"
+        "T0=$(date +%s%N) && "
+        f"DIG_OUT=$(dig +short {ns_arg}{shlex.quote(domain)} {shlex.quote(rdtype_upper)}); "
+        "DIG_RC=$?; "
+        "T1=$(date +%s%N); "
+        "printf '%s\\n;;VM_DNS_MS=%d\\n' \"$DIG_OUT\" \"$(( (T1 - T0) / 1000000 ))\"; "
+        "exit $DIG_RC"
     )
     try:
         raw_output = vm_service.run(vm, cmd, timeout=15)
@@ -156,18 +161,26 @@ def resolve_domain_on_vm(
             "error": f"dig failed on VM '{vm}': {exc}",
             "timestamp": timestamp,
             "duration_ms": duration_ms,
+            "dns_query_ms": None,
             "vm": vm,
         }
 
     duration_ms = round((time.monotonic() - ts_start) * 1000, 2)
+    dns_query_ms: Optional[float] = None
 
-    # Parse dig +short output.
+    # Parse dig +short output + VM-side query time marker.
     # For A/AAAA, filter to IPv4/IPv6 addresses (skip intermediate CNAME lines).
     # For MX/NS/CNAME/TXT/SOA/PTR, keep all non-empty record lines.
     addresses: List[str] = []
     ip_pattern = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$|^[0-9a-fA-F:]+$")
     for line in raw_output.strip().splitlines():
         cleaned = line.strip()
+        if cleaned.startswith(";;VM_DNS_MS="):
+            try:
+                dns_query_ms = float(cleaned.split("=", 1)[1])
+            except ValueError:
+                pass
+            continue
         if not cleaned or cleaned.startswith(";;"):
             continue
         if rdtype_upper in ("A", "AAAA"):
@@ -177,6 +190,9 @@ def resolve_domain_on_vm(
         else:
             addresses.append(cleaned)
 
+    if dns_query_ms is None:
+        dns_query_ms = duration_ms
+
     if addresses:
         return {
             "domain": domain,
@@ -185,6 +201,7 @@ def resolve_domain_on_vm(
             "status": "success",
             "timestamp": timestamp,
             "duration_ms": duration_ms,
+            "dns_query_ms": dns_query_ms,
             "vm": vm,
         }
     else:
@@ -196,5 +213,6 @@ def resolve_domain_on_vm(
             "error": f"No records returned by dig ({rdtype_upper}) on VM '{vm}'. Output: {raw_output!r}",
             "timestamp": timestamp,
             "duration_ms": duration_ms,
+            "dns_query_ms": dns_query_ms,
             "vm": vm,
         }

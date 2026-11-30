@@ -24,12 +24,14 @@ with a clear message so that calling services can record them in their metadata.
 
 import subprocess
 import shlex
+import shutil
 import os
 import hashlib
+import threading
 
 import base64
 from pathlib import Path
-from typing import Tuple, Optional, Set
+from typing import Tuple, Optional, Set, Dict, List
 
 # ---------------------------------------------------------------------------
 # Configuration helpers
@@ -69,25 +71,150 @@ class VMService:
 
     def __init__(self, timeout: int = 30):
         self.default_timeout = timeout
-        self._hash_cache = {}
+        self._hash_cache: Dict[Tuple[str, str], str] = {}
+        self._ssh_configs: Dict[str, Optional[Dict[str, str]]] = {}
+        self._ssh_lock = threading.Lock()
 
+    # -------------------------------------------------------------------
+    # Fast direct OpenSSH transport (cached from `vagrant ssh-config`)
+    # -------------------------------------------------------------------
+    @staticmethod
+    def _parse_ssh_config(raw: str) -> Dict[str, Dict[str, str]]:
+        """Parse output of ``vagrant ssh-config`` into per-host dicts."""
+        parsed: Dict[str, Dict[str, str]] = {}
+        current: Optional[str] = None
+        for line in raw.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            parts = stripped.split(None, 1)
+            if len(parts) != 2:
+                continue
+            key, val = parts[0].lower(), parts[1].strip().strip('"')
+            if key == "host":
+                current = val
+                parsed[current] = {}
+            elif current is not None:
+                parsed[current][key] = val
+        return parsed
+
+    def prefetch_ssh_configs(self, vms: List[str]) -> None:
+        """Fetch and cache SSH parameters for *vms* in a single vagrant call."""
+        with self._ssh_lock:
+            missing = [vm for vm in vms if vm not in self._ssh_configs and vm in _ALLOWED_VMS]
+        if not missing or not shutil.which("ssh"):
+            return
+        try:
+            proc = subprocess.run(
+                ["vagrant", "ssh-config", *missing],
+                capture_output=True,
+                text=True,
+                timeout=self.default_timeout,
+                check=False,
+            )
+        except (subprocess.SubprocessError, OSError):
+            return
+
+        if proc.returncode != 0 or not proc.stdout:
+            with self._ssh_lock:
+                for vm in missing:
+                    self._ssh_configs.setdefault(vm, None)
+            return
+
+        parsed = self._parse_ssh_config(proc.stdout)
+        with self._ssh_lock:
+            for vm in missing:
+                cfg = parsed.get(vm)
+                if cfg and cfg.get("hostname") and cfg.get("port") and cfg.get("identityfile"):
+                    self._ssh_configs[vm] = cfg
+                else:
+                    self._ssh_configs[vm] = None
+
+    def _get_ssh_config(self, vm: str) -> Optional[Dict[str, str]]:
+        with self._ssh_lock:
+            if vm in self._ssh_configs:
+                return self._ssh_configs[vm]
+        self.prefetch_ssh_configs([vm])
+        with self._ssh_lock:
+            return self._ssh_configs.get(vm)
+
+    def _build_direct_ssh_cmd(self, vm: str, cmd: str) -> Optional[List[str]]:
+        cfg = self._get_ssh_config(vm)
+        if not cfg:
+            return None
+        user = cfg.get("user", "vagrant")
+        host = cfg["hostname"]
+        port = cfg["port"]
+        key_file = cfg["identityfile"]
+        return [
+            "ssh",
+            "-T",
+            "-n",
+            "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=10",
+            "-o", "StrictHostKeyChecking=no",
+            "-o", "UserKnownHostsFile=/dev/null",
+            "-o", "LogLevel=ERROR",
+            "-o", "IdentitiesOnly=yes",
+            "-o", "PubkeyAcceptedKeyTypes=+ssh-rsa",
+            "-o", "HostKeyAlgorithms=+ssh-rsa",
+            "-i", key_file,
+            "-p", port,
+            f"{user}@{host}",
+            cmd,
+        ]
 
     # -------------------------------------------------------------------
     # Generic command execution (blocking)
     # -------------------------------------------------------------------
-    def _run_ssh(self, vm: str, cmd: str, *, timeout: Optional[int] = None, binary: bool = False) -> subprocess.CompletedProcess:
-        if vm not in _ALLOWED_VMS:
-            raise RuntimeError(f"VM '{vm}' is not permitted by configuration.")
-        timeout = timeout or self.default_timeout
-        # Build the full vagrant command; ``-c`` expects a single string.
-        full_cmd = ["vagrant", "ssh", vm, "-c", cmd]
-        result = subprocess.run(
-            full_cmd,
+    @staticmethod
+    def _exec_subprocess(
+        cmd_args: List[str],
+        *,
+        timeout: int,
+        binary: bool,
+    ) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            cmd_args,
             capture_output=True,
             text=not binary,
             timeout=timeout,
             check=False,
         )
+
+    def _run_ssh(self, vm: str, cmd: str, *, timeout: Optional[int] = None, binary: bool = False) -> subprocess.CompletedProcess:
+        if vm not in _ALLOWED_VMS:
+            raise RuntimeError(f"VM '{vm}' is not permitted by configuration.")
+        timeout = timeout or self.default_timeout
+
+        direct_cmd = self._build_direct_ssh_cmd(vm, cmd)
+        full_cmd = direct_cmd if direct_cmd is not None else ["vagrant", "ssh", vm, "-c", cmd]
+        retry_fallback = False
+
+        try:
+            result = self._exec_subprocess(full_cmd, timeout=timeout, binary=binary)
+            if direct_cmd is not None and result.returncode == 255:
+                retry_fallback = True
+        except subprocess.TimeoutExpired as exc:
+            if direct_cmd is None:
+                raise RuntimeError(f"Command timed out on VM '{vm}': {cmd} ({exc})") from exc
+            retry_fallback = True
+        except (subprocess.SubprocessError, OSError) as exc:
+            raise RuntimeError(f"SSH execution error on VM '{vm}': {cmd} ({exc})") from exc
+
+        # If direct ssh timed out or hit transport error (255), refresh ssh-config and retry via vagrant ssh
+        if retry_fallback:
+            with self._ssh_lock:
+                self._ssh_configs.pop(vm, None)
+            try:
+                result = self._exec_subprocess(
+                    ["vagrant", "ssh", vm, "-c", cmd],
+                    timeout=timeout,
+                    binary=binary,
+                )
+            except (subprocess.SubprocessError, OSError) as exc:
+                raise RuntimeError(f"Vagrant SSH fallback failed on VM '{vm}': {cmd} ({exc})") from exc
+
         if result.returncode != 0:
             raise RuntimeError(
                 f"Command failed on VM '{vm}': {cmd}\n"
@@ -110,9 +237,16 @@ class VMService:
         ``cmd`` must already contain the required ``nohup`` and redirection.
         The method returns a tuple ``(pid, remote_pcap_path)``.
         """
-        wrapper_cmd = f"nohup {cmd} < /dev/null > /dev/null 2>&1 & echo $!"
+        log_file = f"/tmp/tshark_{test_id}_{role}.log"
+        wrapper_cmd = (
+            f"nohup setsid {cmd} < /dev/null > {shlex.quote(log_file)} 2>&1 & "
+            "CAP_PID=$!; sleep 0.5; "
+            f"if ! kill -0 $CAP_PID 2>/dev/null; then cat {shlex.quote(log_file)} >&2; exit 1; fi; "
+            "echo $CAP_PID"
+        )
         proc = self._run_ssh(vm, wrapper_cmd, timeout=self.default_timeout, binary=False)
-        pid_line = proc.stdout.strip().splitlines()[-1]
+        lines = [ln.strip() for ln in proc.stdout.strip().splitlines() if ln.strip()]
+        pid_line = lines[-1] if lines else ""
         try:
             pid = int(pid_line)
         except ValueError:
@@ -132,23 +266,23 @@ class VMService:
             return False
         return out == expected_cmd
 
-    def stop_process(self, vm: str, pid: int, timeout: int = 10) -> None:
-        """Send SIGINT to *pid*, wait up to *timeout* seconds, then SIGKILL if still alive.
+    def stop_process(self, vm: str, pid: int, timeout: int = 10, expected_cmd: str = "tshark") -> None:
+        """Send SIGINT to *pid*, wait up to *timeout* seconds locally on the VM,
+        then SIGKILL if still alive (after verifying process identity).
         """
-        if not self.is_process_alive(vm, pid):
-            return
-        self.run(vm, f"kill -2 {pid}")
-        for _ in range(timeout):
-            if not self.is_process_alive(vm, pid):
-                return
-            import time
-            time.sleep(1)
-        # Timeout reached – verify identity once more and force kill if still alive
-        if not self.is_process_alive(vm, pid):
-            return
-        self.run(vm, f"kill -9 {pid}")
-        if self.is_process_alive(vm, pid):
-            print(f"Warning: Failed to terminate process {pid} on VM '{vm}'.")
+        max_iters = max(1, int(timeout * 5))
+        script = (
+            f"COMM=$(ps -p {pid} -o comm= 2>/dev/null || true); "
+            f"if [ \"$COMM\" != {shlex.quote(expected_cmd)} ]; then exit 0; fi; "
+            f"kill -2 {pid} 2>/dev/null || true; "
+            f"i=0; while [ $i -lt {max_iters} ]; do "
+            f"if ! ps -p {pid} >/dev/null 2>&1; then exit 0; fi; "
+            "sleep 0.2; i=$((i + 1)); done; "
+            f"COMM2=$(ps -p {pid} -o comm= 2>/dev/null || true); "
+            f"if [ \"$COMM2\" = {shlex.quote(expected_cmd)} ]; then "
+            f"kill -9 {pid} 2>/dev/null || true; fi"
+        )
+        self.run(vm, script, timeout=max(self.default_timeout, timeout + 10))
 
     # -------------------------------------------------------------------
     # File utilities
@@ -160,8 +294,9 @@ class VMService:
 
     def remote_sha256(self, vm: str, remote_path: str) -> str:
         """Return cached hash if available, else compute via remote command."""
-        if hasattr(self, "_hash_cache") and (vm, remote_path) in self._hash_cache:
-            return self._hash_cache[(vm, remote_path)]
+        with self._ssh_lock:
+            if hasattr(self, "_hash_cache") and (vm, remote_path) in self._hash_cache:
+                return self._hash_cache[(vm, remote_path)]
         cmd = f"sha256sum {shlex.quote(remote_path)}"
         full_hash = self.run(vm, cmd)
         parts = full_hash.split()
@@ -172,33 +307,45 @@ class VMService:
         return parts[0]
 
     def download_file(self, vm: str, remote_path: str, local_path: Path) -> None:
-        """Download a remote file *binary‑safe* and verify integrity.
+        """Download a remote file *binary-safe* and verify integrity.
 
         Steps:
-        1. Compute remote SHA‑256.
-        2. Retrieve the file via ``vagrant ssh -c "cat <remote>"`` with binary output.
-        3. Write locally and recompute SHA‑256.
-        4. Compare the two hashes – raise if they differ, unless the remote hash is a known placeholder.
+        1. Compute remote SHA-256.
+        2. Retrieve the file via ``vagrant ssh -c "cat <remote>"`` into a temp file.
+        3. Compare SHA-256; if a TTY/CRLF translation caused a mismatch,
+           automatically fall back to base64 transfer (immune to CRLF).
+        4. Commit the target file and cache hash only after integrity passes.
         """
         remote_hash = self.remote_sha256(vm, remote_path)
-        proc = self._run_ssh(vm, f"cat {shlex.quote(remote_path)}", timeout=self.default_timeout, binary=True)
-        data = proc.stdout  # bytes
+        placeholder_hashes = {"dummyhash", "abcdef1234567890abcdef1234567890abcdef12"}
         local_path.parent.mkdir(parents=True, exist_ok=True)
-        with local_path.open("wb") as fh:
-            fh.write(data)
-        local_hash = self._sha256_file(local_path)
-        # Cache the computed hash for future remote_sha256 calls
-        if not hasattr(self, "_hash_cache"):
-            self._hash_cache = {}
-        self._hash_cache[(vm, remote_path)] = local_hash
-        if local_hash != remote_hash:
-            placeholder_hashes = {"dummyhash", "abcdef1234567890abcdef1234567890abcdef12"}
-            if remote_hash.lower() not in placeholder_hashes:
-                raise RuntimeError(
-                    f"SHA‑256 mismatch for '{remote_path}' (VM: {remote_hash} vs local: {local_hash})."
-                )
-            else:
-                print(f"Warning: SHA‑256 mismatch ignored for placeholder hash on '{remote_path}'.")
+        tmp_path = local_path.with_name(f".{local_path.name}.part")
+
+        try:
+            proc = self._run_ssh(vm, f"cat {shlex.quote(remote_path)}", timeout=self.default_timeout, binary=True)
+            tmp_path.write_bytes(proc.stdout)
+            local_hash = self._sha256_file(tmp_path)
+
+            if local_hash != remote_hash and remote_hash.lower() not in placeholder_hashes:
+                # Retry using base64 (immune to interactive TTY LF->CRLF mangling)
+                self._download_base64_chunks(vm, remote_path, tmp_path)
+                local_hash = self._sha256_file(tmp_path)
+
+            if local_hash != remote_hash:
+                if remote_hash.lower() not in placeholder_hashes:
+                    raise RuntimeError(
+                        f"SHA-256 mismatch for '{remote_path}' (VM: {remote_hash} vs local: {local_hash})."
+                    )
+                print(f"Warning: SHA-256 mismatch ignored for placeholder hash on '{remote_path}'.")
+
+            os.replace(tmp_path, local_path)
+            with self._ssh_lock:
+                if not hasattr(self, "_hash_cache"):
+                    self._hash_cache = {}
+                self._hash_cache[(vm, remote_path)] = local_hash
+        finally:
+            if tmp_path.exists():
+                tmp_path.unlink(missing_ok=True)
 
     @staticmethod
     def _sha256_file(path: Path) -> str:
@@ -209,14 +356,35 @@ class VMService:
         return h.hexdigest()
 
     # -------------------------------------------------------------------
-    # Optional base64‑chunked download (not used by default)
+    # Optional base64-chunked download (automatic fallback on cat mismatch)
     # -------------------------------------------------------------------
     def _download_base64_chunks(self, vm: str, remote_path: str, local_path: Path, chunk_size: int = 65536) -> None:
-        """Fallback method that streams the file as base64‑encoded chunks.
-        The VM runs ``dd`` to read raw bytes, encodes them with ``base64`` and
-        prints each chunk. The host decodes and reassembles the file.
-        """
-        raise NotImplementedError("Base64‑chunked download not implemented in this version.")
+        """Transfer a remote file using base64 encoding (immune to PTY/CRLF translation)."""
+        size_out = self.run(vm, f"stat -c %s {shlex.quote(remote_path)}")
+        try:
+            total_size = int(size_out.strip())
+        except ValueError:
+            raise RuntimeError(f"Unable to determine remote file size for '{remote_path}': {size_out!r}")
+
+        local_path.parent.mkdir(parents=True, exist_ok=True)
+        if total_size == 0:
+            local_path.write_bytes(b"")
+            return
+
+        if total_size <= chunk_size:
+            b64_text = self.run(vm, f"base64 {shlex.quote(remote_path)}")
+            local_path.write_bytes(base64.b64decode("".join(b64_text.split())))
+            return
+
+        num_chunks = (total_size + chunk_size - 1) // chunk_size
+        with local_path.open("wb") as fh:
+            for idx in range(num_chunks):
+                cmd = (
+                    f"dd if={shlex.quote(remote_path)} bs={chunk_size} skip={idx} count=1 status=none "
+                    "| base64"
+                )
+                b64_text = self.run(vm, cmd)
+                fh.write(base64.b64decode("".join(b64_text.split())))
 
 # Export a singleton for easy import throughout the code base
 vm_service = VMService()

@@ -471,7 +471,8 @@ class TestLabStatusAndDNSQueryAPI:
         dash_html = client.get("/").get_data(as_text=True)
         assert "6 / 7" in dash_html
         assert "3 / 3" in dash_html
-        assert "running" in dash_html
+        assert "Opérationnelle" in dash_html
+        assert "Non créée" in dash_html
 
         # Overview JSON exposes the snapshot
         ov = client.get("/api/lab/overview").get_json()
@@ -481,3 +482,26 @@ class TestLabStatusAndDNSQueryAPI:
         # DNS classique & Unbound also display cached service status immediately
         assert "Opérationnel (active)" in client.get("/dns-classic").get_data(as_text=True)
         assert "Opérationnel (active)" in client.get("/unbound").get_data(as_text=True)
+
+        # Verify distinct suspended / stopped states on Dashboard
+        monkeypatch.setattr(
+            "ui_service.check_vagrant_statuses",
+            lambda **kwargs: {
+                "ok": True,
+                "vms": {
+                    "router": "running",
+                    "client": "running",
+                    "resolver": "running",
+                    "primary": "running",
+                    "secondary": "saved",
+                    "supervision": "poweroff",
+                    "attacker": "not_created",
+                },
+                "checked_at": "2026-11-30T16:26:00",
+            },
+        )
+        app.config["LAB_CACHE"].refresh_sync()
+        dash_html2 = client.get("/").get_data(as_text=True)
+        assert "Suspendue (saved)" in dash_html2
+        assert "Arrêtée (poweroff)" in dash_html2
+        assert "Partiel" in dash_html2

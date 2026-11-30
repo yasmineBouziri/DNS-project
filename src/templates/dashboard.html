@@ -21,10 +21,12 @@
       <span>Machines disponibles</span>
       {% if lab_status.vms_ok is none %}
         <span class="pill pill-neutral" id="kpiVmPill">Non vérifié</span>
+      {% elif lab_status.vms_ok and lab_status.vms_running > 0 and (lab_status.vms_saved or 0) == 0 and (lab_status.vms_stopped or 0) == 0 %}
+        <span class="pill pill-ok" id="kpiVmPill">Opérationnel</span>
       {% elif lab_status.vms_ok and lab_status.vms_running > 0 %}
-        <span class="pill pill-ok" id="kpiVmPill">Actif</span>
+        <span class="pill pill-warn" id="kpiVmPill">Partiel</span>
       {% elif lab_status.vms_ok %}
-        <span class="pill pill-warn" id="kpiVmPill">Arrêtées</span>
+        <span class="pill pill-err" id="kpiVmPill">Indisponible</span>
       {% else %}
         <span class="pill pill-err" id="kpiVmPill">Erreur</span>
       {% endif %}
@@ -111,12 +113,12 @@
           ('resolver', '10.10.10.20', 'Unbound · Capture eth1', false),
           ('attacker', '10.10.10.40', 'Sécurité (à la demande)', true)
         ] %}
-          {% set vm_st = lab_status.vms.get(vm_name) %}
+          {% set vm_disp = lab_status.vms_display.get(vm_name) %}
           <div class="topo-node {% if is_opt %}topo-node-optional{% endif %}" data-vm-node="{{ vm_name }}">
             <div class="topo-node-top">
-              <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ vm_name }}"></span>
+              <span class="node-dot {{ vm_disp.dot if vm_disp else 'dot-muted' }}" data-vm-dot="{{ vm_name }}"></span>
               <strong>{{ vm_name }}</strong>
-              <span class="node-state mono" data-vm-state="{{ vm_name }}">{{ vm_st or 'Non vérifié' }}</span>
+              <span class="node-state mono" data-vm-state="{{ vm_name }}">{{ vm_disp.label if vm_disp else 'Non vérifié' }}</span>
             </div>
             <div class="topo-node-ip mono">{{ vm_ip }}</div>
             <div class="topo-node-role">{{ vm_role }}</div>
@@ -132,14 +134,14 @@
     </div>
 
     <!-- Routeur Central -->
-    {% set r_st = lab_status.vms.get('router') %}
+    {% set r_disp = lab_status.vms_display.get('router') %}
     <div class="router-hub" data-vm-node="router">
       <div class="router-badge">ROUTEUR</div>
       <div class="topo-node-top" style="justify-content:center;">
-        <span class="node-dot {{ 'dot-ok' if r_st == 'running' else ('dot-warn' if r_st else 'dot-muted') }}" data-vm-dot="router"></span>
+        <span class="node-dot {{ r_disp.dot if r_disp else 'dot-muted' }}" data-vm-dot="router"></span>
         <strong>router</strong>
       </div>
-      <div class="node-state mono" data-vm-state="router">{{ r_st or 'Non vérifié' }}</div>
+      <div class="node-state mono" data-vm-state="router">{{ r_disp.label if r_disp else 'Non vérifié' }}</div>
       <div class="router-ips mono">
         <span>10.10.10.1</span>
         <span>10.10.20.1</span>
@@ -165,12 +167,12 @@
               ('primary', '10.10.20.30', 'BIND9 Principal'),
               ('secondary', '10.10.20.31', 'BIND9 Secondaire')
             ] %}
-              {% set vm_st = lab_status.vms.get(vm_name) %}
+              {% set vm_disp = lab_status.vms_display.get(vm_name) %}
               <div class="topo-node" data-vm-node="{{ vm_name }}">
                 <div class="topo-node-top">
-                  <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ vm_name }}"></span>
+                  <span class="node-dot {{ vm_disp.dot if vm_disp else 'dot-muted' }}" data-vm-dot="{{ vm_name }}"></span>
                   <strong>{{ vm_name }}</strong>
-                  <span class="node-state mono" data-vm-state="{{ vm_name }}">{{ vm_st or 'Non vérifié' }}</span>
+                  <span class="node-state mono" data-vm-state="{{ vm_name }}">{{ vm_disp.label if vm_disp else 'Non vérifié' }}</span>
                 </div>
                 <div class="topo-node-ip mono">{{ vm_ip }}</div>
                 <div class="topo-node-role">{{ vm_role }}</div>
@@ -190,12 +192,12 @@
             <span class="zone-title">zone-supervision</span>
             <span class="zone-cidr mono">10.10.30.0/24</span>
           </div>
-          {% set sup_st = lab_status.vms.get('supervision') %}
+          {% set sup_disp = lab_status.vms_display.get('supervision') %}
           <div class="topo-node" data-vm-node="supervision">
             <div class="topo-node-top">
-              <span class="node-dot {{ 'dot-ok' if sup_st == 'running' else ('dot-warn' if sup_st else 'dot-muted') }}" data-vm-dot="supervision"></span>
+              <span class="node-dot {{ sup_disp.dot if sup_disp else 'dot-muted' }}" data-vm-dot="supervision"></span>
               <strong>supervision</strong>
-              <span class="node-state mono" data-vm-state="supervision">{{ sup_st or 'Non vérifié' }}</span>
+              <span class="node-state mono" data-vm-state="supervision">{{ sup_disp.label if sup_disp else 'Non vérifié' }}</span>
             </div>
             <div class="topo-node-ip mono">10.10.30.50</div>
             <div class="topo-node-role">Prometheus (module à venir)</div>

@@ -146,11 +146,24 @@
       <span class="telem-label">Durée DNS / Totale</span>
       <div id="resDnsDuration" class="mono telem-val">
         {% if selected_detail %}
-          {{ selected_detail.dns_result.duration_ms }} ms
+          {% set qms = selected_detail.dns_result.get('dns_query_ms') %}
+          {{ (qms ~ ' ms (VM)') if qms is not none else (selected_detail.dns_result.duration_ms ~ ' ms') }}
           {% if selected_detail.duration_s is not none %} · {{ "%.2f s"|format(selected_detail.duration_s) }}{% endif %}
         {% endif %}
       </div>
     </div>
+  </div>
+
+  <!-- Détail des durées par étape -->
+  {% set t = selected_detail.get('timings') if selected_detail else None %}
+  <div id="stageTimingsBar" class="timings-strip {% if not t %}hidden{% endif %}">
+    <div class="timing-chip"><span>Préparation</span><strong class="mono" data-timing="prepare">{{ "%.2f s"|format(t.prepare_and_start_s) if t and t.prepare_and_start_s is not none else '—' }}</strong></div>
+    <div class="timing-chip"><span>Résolution DNS (VM)</span><strong class="mono cyan" data-timing="dns_query">{{ (t.dns_query_ms ~ ' ms') if t and t.dns_query_ms is not none else '—' }}</strong></div>
+    <div class="timing-chip"><span>Étape DNS (SSH)</span><strong class="mono" data-timing="dns_step">{{ "%.2f s"|format(t.dns_step_s) if t and t.dns_step_s is not none else '—' }}</strong></div>
+    <div class="timing-chip"><span>Arrêt captures</span><strong class="mono" data-timing="stop">{{ "%.2f s"|format(t.stop_s) if t and t.stop_s is not none else '—' }}</strong></div>
+    <div class="timing-chip"><span>Transfert PCAP</span><strong class="mono" data-timing="transfer">{{ "%.2f s"|format(t.transfer_s) if t and t.transfer_s is not none else '—' }}</strong></div>
+    <div class="timing-chip"><span>Validation</span><strong class="mono" data-timing="validate">{{ "%.2f s"|format(t.validate_s) if t and t.validate_s is not none else '—' }}</strong></div>
+    <div class="timing-chip"><span>Total</span><strong class="mono cyan" data-timing="total">{{ "%.2f s"|format(t.total_s) if t and t.total_s is not none else '—' }}</strong></div>
   </div>
 
   <!-- Deux panneaux distincts : Client <-> Resolver -->

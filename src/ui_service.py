@@ -264,7 +264,15 @@ class CaptureJobManager:
 
     def __init__(self, capture_dir: Path = Path("captures"), service_factory=None):
         self._capture_dir = capture_dir
-        self._service_factory = service_factory or (lambda: DNSTestService(capture_dir=self._capture_dir))
+        if service_factory is not None:
+            self._service_factory = service_factory
+        else:
+            from capture_service import CaptureService
+            shared_cs = CaptureService(capture_dir=self._capture_dir)
+            self._service_factory = lambda: DNSTestService(
+                capture_service=shared_cs,
+                capture_dir=self._capture_dir,
+            )
         self._jobs: Dict[str, Dict[str, Any]] = {}
         self._lock = threading.Lock()
 
@@ -564,6 +572,23 @@ class LabStatusCache:
         vms = (vms_res or {}).get("vms", {})
         vms_ok = vms_res.get("ok") if vms_res is not None else None
         vms_running = sum(1 for st in vms.values() if st == "running") if vms_ok else None
+        vms_saved = sum(1 for st in vms.values() if st == "saved") if vms_ok else None
+        vms_stopped = sum(
+            1 for st in vms.values() if st in ("poweroff", "stopped", "aborted")
+        ) if vms_ok else None
+
+        vms_display: Dict[str, Dict[str, str]] = {}
+        for vm_name, st in vms.items():
+            if st == "running":
+                vms_display[vm_name] = {"label": "Opérationnelle", "dot": "dot-ok"}
+            elif st == "saved":
+                vms_display[vm_name] = {"label": "Suspendue (saved)", "dot": "dot-warn"}
+            elif st in ("poweroff", "stopped", "aborted"):
+                vms_display[vm_name] = {"label": f"Arrêtée ({st})", "dot": "dot-err"}
+            elif st in ("not_created", "not created"):
+                vms_display[vm_name] = {"label": "Non créée", "dot": "dot-muted"}
+            else:
+                vms_display[vm_name] = {"label": st, "dot": "dot-warn"}
 
         services = (services_res or {}).get("services", {})
         services_active = (
@@ -580,7 +605,10 @@ class LabStatusCache:
             "vms_ok": vms_ok,
             "vms_error": (vms_res or {}).get("error"),
             "vms": vms,
+            "vms_display": vms_display,
             "vms_running": vms_running,
+            "vms_saved": vms_saved,
+            "vms_stopped": vms_stopped,
             "vms_total": len(LAB_TOPOLOGY),
             "services": services,
             "services_active": services_active,

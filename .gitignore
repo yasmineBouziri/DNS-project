@@ -12,3 +12,4 @@ __pycache__/
 
 # Runtime captures and metadata
 captures/
+data/wireshark_config.json

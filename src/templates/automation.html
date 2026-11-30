@@ -19,10 +19,12 @@
       <span>Machines actives</span>
       {% if lab_status.vms_ok is none %}
         <span class="pill pill-neutral" id="kpiVmPill">Non vérifié</span>
+      {% elif lab_status.vms_ok and lab_status.vms_running > 0 and (lab_status.vms_saved or 0) == 0 and (lab_status.vms_stopped or 0) == 0 %}
+        <span class="pill pill-ok" id="kpiVmPill">Opérationnel</span>
       {% elif lab_status.vms_ok and lab_status.vms_running > 0 %}
-        <span class="pill pill-ok" id="kpiVmPill">Actif</span>
+        <span class="pill pill-warn" id="kpiVmPill">Partiel</span>
       {% elif lab_status.vms_ok %}
-        <span class="pill pill-warn" id="kpiVmPill">Arrêtées</span>
+        <span class="pill pill-err" id="kpiVmPill">Indisponible</span>
       {% else %}
         <span class="pill pill-err" id="kpiVmPill">Erreur</span>
       {% endif %}
@@ -67,12 +69,12 @@
       </div>
       <div class="zone-nodes-grid">
         {% for row in topology if row.zone == 'zone-clients' %}
-        {% set vm_st = lab_status.vms.get(row.vm) %}
+        {% set vm_disp = lab_status.vms_display.get(row.vm) %}
         <div class="topo-node" data-vm-node="{{ row.vm }}">
           <div class="topo-node-top">
-            <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ row.vm }}"></span>
+            <span class="node-dot {{ vm_disp.dot if vm_disp else 'dot-muted' }}" data-vm-dot="{{ row.vm }}"></span>
             <strong>{{ row.vm }}</strong>
-            <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_st or 'Non vérifié' }}</span>
+            <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_disp.label if vm_disp else 'Non vérifié' }}</span>
           </div>
           <div class="topo-node-ip mono">{{ row.ip }}</div>
           <div class="topo-node-role">{{ row.role }}</div>
@@ -87,12 +89,12 @@
         <span class="zone-cidr mono">Passerelle .1</span>
       </div>
       {% for row in topology if row.vm == 'router' %}
-      {% set vm_st = lab_status.vms.get(row.vm) %}
+      {% set vm_disp = lab_status.vms_display.get(row.vm) %}
       <div class="topo-node" data-vm-node="{{ row.vm }}">
         <div class="topo-node-top">
-          <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ row.vm }}"></span>
+          <span class="node-dot {{ vm_disp.dot if vm_disp else 'dot-muted' }}" data-vm-dot="{{ row.vm }}"></span>
           <strong>{{ row.vm }}</strong>
-          <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_st or 'Non vérifié' }}</span>
+          <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_disp.label if vm_disp else 'Non vérifié' }}</span>
         </div>
         <div class="topo-node-ip mono">{{ row.ip }}</div>
         <div class="topo-node-role">{{ row.role }}</div>
@@ -107,12 +109,12 @@
       </div>
       <div class="zone-nodes-grid">
         {% for row in topology if row.zone == 'zone-dns' %}
-        {% set vm_st = lab_status.vms.get(row.vm) %}
+        {% set vm_disp = lab_status.vms_display.get(row.vm) %}
         <div class="topo-node" data-vm-node="{{ row.vm }}">
           <div class="topo-node-top">
-            <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ row.vm }}"></span>
+            <span class="node-dot {{ vm_disp.dot if vm_disp else 'dot-muted' }}" data-vm-dot="{{ row.vm }}"></span>
             <strong>{{ row.vm }}</strong>
-            <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_st or 'Non vérifié' }}</span>
+            <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_disp.label if vm_disp else 'Non vérifié' }}</span>
           </div>
           <div class="topo-node-ip mono">{{ row.ip }}</div>
           <div class="topo-node-role">{{ row.role }}</div>
@@ -127,12 +129,12 @@
         <span class="zone-cidr mono">10.10.30.0/24</span>
       </div>
       {% for row in topology if row.zone == 'zone-supervision' %}
-      {% set vm_st = lab_status.vms.get(row.vm) %}
+      {% set vm_disp = lab_status.vms_display.get(row.vm) %}
       <div class="topo-node" data-vm-node="{{ row.vm }}">
         <div class="topo-node-top">
-          <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ row.vm }}"></span>
+          <span class="node-dot {{ vm_disp.dot if vm_disp else 'dot-muted' }}" data-vm-dot="{{ row.vm }}"></span>
           <strong>{{ row.vm }}</strong>
-          <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_st or 'Non vérifié' }}</span>
+          <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_disp.label if vm_disp else 'Non vérifié' }}</span>
         </div>
         <div class="topo-node-ip mono">{{ row.ip }}</div>
         <div class="topo-node-role">{{ row.role }}</div>

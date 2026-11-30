@@ -111,6 +111,13 @@ class TestResolveDomainOnVM:
         assert result["status"] == "error"
         assert "dig failed" in result["error"]
 
+    def test_parses_vm_dns_ms_marker(self):
+        vm_svc = MockVMServiceForDig("10.10.20.30\n;;VM_DNS_MS=4\n")
+        result = resolve_domain_on_vm("www.lab.test", vm="client", vm_service=vm_svc)
+        assert result["status"] == "success"
+        assert result["addresses"] == ["10.10.20.30"]
+        assert result["dns_query_ms"] == 4.0
+
 
 # ===================================================================
 # 2. Tests for CaptureService.discover_interface
@@ -278,6 +285,9 @@ class TestDNSTestServiceSuccess:
         assert meta["domain"] == "www.lab.test"
         assert meta["captures"]["client"]["sha256"]
         assert meta["captures"]["resolver"]["sha256"]
+        assert "timings" in meta
+        for key in ("prepare_and_start_s", "dns_step_s", "stop_s", "transfer_s", "validate_s", "total_s"):
+            assert key in meta["timings"]
 
 
 class TestDNSTestServiceClientStartFailure:

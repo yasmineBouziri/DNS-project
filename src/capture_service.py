@@ -31,6 +31,7 @@ import struct
 import subprocess
 import shlex
 import os
+import threading
 import time
 import hashlib
 from pathlib import Path
@@ -71,6 +72,8 @@ class CaptureService:
         self.capture_dir.mkdir(parents=True, exist_ok=True)
         # Internal state maps ``test_id`` → dict with per‑role info
         self._sessions: Dict[str, Dict[str, Dict]] = {}
+        self._iface_cache: Dict[str, str] = {}
+        self._lock = threading.Lock()
 
     # -------------------------------------------------------------------
     # 1. Verification utilities
@@ -118,7 +121,12 @@ class CaptureService:
     # -------------------------------------------------------------------
     # 2b. Interface discovery
     # -------------------------------------------------------------------
-    def discover_interface(self, vm: str, expected_subnet: Optional[str] = None) -> str:
+    def discover_interface(
+        self,
+        vm: str,
+        expected_subnet: Optional[str] = None,
+        use_cache: bool = True,
+    ) -> str:
         """Discover the best capture interface on *vm* by matching the
         expected subnet (from *expected_subnet* or ``_VM_EXPECTED_SUBNETS``).
 
@@ -127,6 +135,12 @@ class CaptureService:
 
         Returns the interface name (e.g. ``"eth1"`` or ``"enp0s8"``).
         """
+        if use_cache and expected_subnet is None:
+            with self._lock:
+                cached = self._iface_cache.get(vm)
+            if cached:
+                return cached
+
         # Get all interfaces with their addresses
         try:
             addr_output = vm_service.run(vm, "ip -o addr show")
@@ -153,9 +167,13 @@ class CaptureService:
                 if part == "inet" and i + 1 < len(parts):
                     addr = parts[i + 1].split("/")[0]
                     if expected_subnet and addr.startswith(expected_subnet):
+                        with self._lock:
+                            self._iface_cache[vm] = iface_name
                         return iface_name
 
         if fallback_iface:
+            with self._lock:
+                self._iface_cache[vm] = fallback_iface
             return fallback_iface
         raise RuntimeError(
             f"No suitable capture interface found on VM '{vm}'."
@@ -183,34 +201,38 @@ class CaptureService:
         remote_pcap = self._build_remote_pcap_path(test_id, role)
         # Build the tshark command – redirect output to the temporary pcap file.
         # ``-w`` writes the capture, ``-f`` applies an optional BPF filter.
-        filter_opt = f"-f \"{capture_filter}\"" if capture_filter else ""
+        filter_opt = f"-f {shlex.quote(capture_filter)}" if capture_filter else ""
         cmd = (
             f"tshark -i {shlex.quote(iface)} {filter_opt} -w {shlex.quote(remote_pcap)}"
         )
         pid, _ = vm_service.run_async(vm, cmd, test_id, role)
         # Store session information for later reference.
-        session = self._sessions.setdefault(test_id, {})
-        session[role] = {
-            "vm": vm,
-            "iface": iface,
-            "pid": pid,
-            "remote_pcap": remote_pcap,
-            "start_ts": time.time(),
-        }
+        with self._lock:
+            session = self._sessions.setdefault(test_id, {})
+            session[role] = {
+                "vm": vm,
+                "iface": iface,
+                "pid": pid,
+                "remote_pcap": remote_pcap,
+                "start_ts": time.time(),
+            }
         return pid, remote_pcap
 
     def is_capture_running(self, test_id: str, role: str) -> bool:
-        sess = self._sessions.get(test_id, {}).get(role)
+        with self._lock:
+            sess = self._sessions.get(test_id, {}).get(role)
         if not sess:
             return False
         return vm_service.is_process_alive(sess["vm"], sess["pid"])
 
     def stop_capture(self, test_id: str, role: str, timeout: int = 10) -> None:
-        sess = self._sessions.get(test_id, {}).get(role)
+        with self._lock:
+            sess = self._sessions.get(test_id, {}).get(role)
         if not sess:
             raise RuntimeError(f"No capture session for test_id={test_id}, role={role}")
         vm_service.stop_process(sess["vm"], sess["pid"], timeout=timeout)
-        sess["end_ts"] = time.time()
+        with self._lock:
+            sess["end_ts"] = time.time()
 
     # -------------------------------------------------------------------
     # 4. Retrieval & validation
