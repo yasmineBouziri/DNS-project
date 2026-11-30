@@ -100,6 +100,10 @@ Vagrant.configure("2") do |config|
     inline: <<-SHELL
     bash /vagrant/dns/bind9/setup-bind9.sh primary
      SHELL
+
+    machine.vm.provision "monitoring-bind-primary",
+      type: "shell",
+      path: "monitoring/setup-bind-monitoring.sh"
   end
 
 #-----Secondary DNS-----
@@ -133,6 +137,10 @@ Vagrant.configure("2") do |config|
         inline: <<-SHELL
         bash /vagrant/dns/bind9/setup-bind9.sh secondary
     SHELL
+
+    machine.vm.provision "monitoring-bind-secondary",
+      type: "shell",
+      path: "monitoring/setup-bind-monitoring.sh"
   end
  #-----resolver-----
   config.vm.define "resolver" do |machine|
@@ -160,6 +168,10 @@ Vagrant.configure("2") do |config|
       
     machine.vm.provision "shell",
       path: "dns/unbound/install-unbound.sh"
+
+    machine.vm.provision "monitoring-resolver",
+      type: "shell",
+      path: "monitoring/setup-resolver-monitoring.sh"
   end
 
 #-----supervision-----
@@ -185,6 +197,10 @@ Vagrant.configure("2") do |config|
         ip route replace 10.10.20.0/24 via 10.10.30.1
         echo "Supervision routes configured"
       SHELL
+
+    machine.vm.provision "supervision",
+      type: "shell",
+      path: "monitoring/setup-supervision.sh"
   end
 #-----attacker-----
   config.vm.define "attacker", autostart: false do |machine|

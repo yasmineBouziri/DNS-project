@@ -1,49 +1,54 @@
-# Sample config for Prometheus.
+# Configuration Prometheus — Supervision DNS (Tâche 6)
 
 global:
-  scrape_interval:     15s # Set the scrape interval to every 15 seconds. Default is every 1 minute.
-  evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.
-  # scrape_timeout is set to the global default (10s).
-
-  # Attach these labels to any time series or alerts when communicating with
-  # external systems (federation, remote storage, Alertmanager).
+  scrape_interval: 15s
+  evaluation_interval: 15s
   external_labels:
-      monitor: 'example'
+    monitor: 'dns-lab'
 
-# Alertmanager configuration
-alerting:
-  alertmanagers:
-  - static_configs:
-    - targets: ['localhost:9093']
-
-# Load rules once and periodically evaluate them according to the global 'evaluation_interval'.
-rule_files:
-  # - "first_rules.yml"
-  # - "second_rules.yml"
-
-# A scrape configuration containing exactly one endpoint to scrape:
-# Here it's Prometheus itself.
 scrape_configs:
-  # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
   - job_name: 'prometheus'
-
-    # Override the global default and scrape targets from this job every 5 seconds.
     scrape_interval: 5s
     scrape_timeout: 5s
-
-    # metrics_path defaults to '/metrics'
-    # scheme defaults to 'http'.
-
     static_configs:
       - targets: ['localhost:9090']
+        labels:
+          vm: 'supervision'
+          role: 'supervision'
 
-  - job_name: node
+  - job_name: 'node'
     static_configs:
-      - targets: ['localhost:9100']
+      - targets: ['10.10.30.50:9100']
+        labels:
+          vm: 'supervision'
+          role: 'supervision'
+      - targets: ['10.10.10.20:9100']
+        labels:
+          vm: 'resolver'
+          role: 'resolver'
+      - targets: ['10.10.20.30:9100']
+        labels:
+          vm: 'primary'
+          role: 'primary'
+      - targets: ['10.10.20.31:9100']
+        labels:
+          vm: 'secondary'
+          role: 'secondary'
 
-  - job_name: bind9
+  - job_name: 'bind9'
     static_configs:
-      - targets: ['localhost:9119']
-  - job_name: unbound
+      - targets: ['10.10.20.30:9119']
+        labels:
+          vm: 'primary'
+          role: 'primary'
+      - targets: ['10.10.20.31:9119']
+        labels:
+          vm: 'secondary'
+          role: 'secondary'
+
+  - job_name: 'unbound'
     static_configs:
       - targets: ['10.10.10.20:9167']
+        labels:
+          vm: 'resolver'
+          role: 'resolver'
