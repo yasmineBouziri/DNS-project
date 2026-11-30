@@ -1,4 +1,3 @@
-
 .vagrant/
 
 *.key
@@ -6,3 +5,10 @@
 *.srl
 *.csr
 *.pcap
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Runtime captures and metadata
+captures/

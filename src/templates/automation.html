@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Automatisation — DNS Console{% endblock %}
+{% block page_title %}Automatisation{% endblock %}
+{% block page_subtitle %}Visualisation réseau du laboratoire Vagrant et contrôle d'état en lecture seule{% endblock %}
+
+{% block topbar_actions %}
+  <span class="sync-stamp mono" id="labSyncStamp">
+    {% if lab_status.checked_at %}Synchro {{ lab_status.checked_at[11:19] }}{% else %}Synchro auto…{% endif %}
+  </span>
+  <button class="btn btn-primary btn-sm" id="btnCheckLab" type="button">Actualiser</button>
+{% endblock %}
+
+{% block content %}
+<div data-lab-auto="1"></div>
+
+<section class="metrics-strip metrics-strip-3">
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Machines actives</span>
+      {% if lab_status.vms_ok is none %}
+        <span class="pill pill-neutral" id="kpiVmPill">Non vérifié</span>
+      {% elif lab_status.vms_ok and lab_status.vms_running > 0 %}
+        <span class="pill pill-ok" id="kpiVmPill">Actif</span>
+      {% elif lab_status.vms_ok %}
+        <span class="pill pill-warn" id="kpiVmPill">Arrêtées</span>
+      {% else %}
+        <span class="pill pill-err" id="kpiVmPill">Erreur</span>
+      {% endif %}
+    </div>
+    <div class="metric-num mono" id="kpiVmCount">
+      {% if lab_status.vms_running is not none %}{{ lab_status.vms_running }} / {{ lab_status.vms_total }}{% else %}— / {{ topology|length }}{% endif %}
+    </div>
+    <div class="metric-foot">État réel via <code>vagrant status</code></div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Zones réseau isolées</span>
+      <span class="pill pill-ok">3 zones</span>
+    </div>
+    <div class="metric-num mono">10.10.{10,20,30}.0/24</div>
+    <div class="metric-foot">Interconnexion assurée par le routeur central</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Mode de contrôle</span>
+      <span class="pill pill-neutral">Lecture seule</span>
+    </div>
+    <div class="metric-num metric-num-sm">Observation sans mutation</div>
+    <div class="metric-foot">Aucun démarrage ou arrêt automatique de VM</div>
+  </div>
+</section>
+
+<!-- Visualisation réseau structurée par zone -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Cartographie des VMs par zone réseau</h2>
+      <p class="panel-sub">État des machines VirtualBox synchronisé automatiquement depuis l'hôte</p>
+    </div>
+  </div>
+
+  <div class="zones-board">
+    <div class="zone-cluster zone-clients">
+      <div class="zone-header">
+        <span class="zone-title">zone-clients</span>
+        <span class="zone-cidr mono">10.10.10.0/24</span>
+      </div>
+      <div class="zone-nodes-grid">
+        {% for row in topology if row.zone == 'zone-clients' %}
+        {% set vm_st = lab_status.vms.get(row.vm) %}
+        <div class="topo-node" data-vm-node="{{ row.vm }}">
+          <div class="topo-node-top">
+            <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ row.vm }}"></span>
+            <strong>{{ row.vm }}</strong>
+            <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_st or 'Non vérifié' }}</span>
+          </div>
+          <div class="topo-node-ip mono">{{ row.ip }}</div>
+          <div class="topo-node-role">{{ row.role }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="zone-cluster zone-router">
+      <div class="zone-header">
+        <span class="zone-title">Interconnexion</span>
+        <span class="zone-cidr mono">Passerelle .1</span>
+      </div>
+      {% for row in topology if row.vm == 'router' %}
+      {% set vm_st = lab_status.vms.get(row.vm) %}
+      <div class="topo-node" data-vm-node="{{ row.vm }}">
+        <div class="topo-node-top">
+          <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ row.vm }}"></span>
+          <strong>{{ row.vm }}</strong>
+          <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_st or 'Non vérifié' }}</span>
+        </div>
+        <div class="topo-node-ip mono">{{ row.ip }}</div>
+        <div class="topo-node-role">{{ row.role }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="zone-cluster zone-dns">
+      <div class="zone-header">
+        <span class="zone-title">zone-dns</span>
+        <span class="zone-cidr mono">10.10.20.0/24</span>
+      </div>
+      <div class="zone-nodes-grid">
+        {% for row in topology if row.zone == 'zone-dns' %}
+        {% set vm_st = lab_status.vms.get(row.vm) %}
+        <div class="topo-node" data-vm-node="{{ row.vm }}">
+          <div class="topo-node-top">
+            <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ row.vm }}"></span>
+            <strong>{{ row.vm }}</strong>
+            <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_st or 'Non vérifié' }}</span>
+          </div>
+          <div class="topo-node-ip mono">{{ row.ip }}</div>
+          <div class="topo-node-role">{{ row.role }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="zone-cluster zone-supervision">
+      <div class="zone-header">
+        <span class="zone-title">zone-supervision</span>
+        <span class="zone-cidr mono">10.10.30.0/24</span>
+      </div>
+      {% for row in topology if row.zone == 'zone-supervision' %}
+      {% set vm_st = lab_status.vms.get(row.vm) %}
+      <div class="topo-node" data-vm-node="{{ row.vm }}">
+        <div class="topo-node-top">
+          <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ row.vm }}"></span>
+          <strong>{{ row.vm }}</strong>
+          <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_st or 'Non vérifié' }}</span>
+        </div>
+        <div class="topo-node-ip mono">{{ row.ip }}</div>
+        <div class="topo-node-role">{{ row.role }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

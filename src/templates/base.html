@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DNS Lab — Console de supervision{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="console-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.6 9h16.8M3.6 15h16.8"/>
+            <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-name">DNS Console</div>
+          <div class="brand-tag">Lab Sécurisé · GL3</div>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarClose" type="button" aria-label="Fermer le menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navigation principale">
+        {% for mod in nav_modules %}
+          {% set is_active = (active_module == mod.id) %}
+          {% set href = url_for('upcoming_page', module_id=mod.id) if mod.status == 'upcoming' else url_for(mod.endpoint) %}
+          <a href="{{ href }}"
+             class="nav-link {% if mod.status == 'upcoming' %}is-upcoming{% endif %} {% if is_active %}is-active{% endif %}"
+             title="{{ mod.description }}">
+            <span class="nav-icon" aria-hidden="true">
+              {% if mod.id == 'dashboard' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              {% elif mod.id == 'dns-classic' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg>
+              {% elif mod.id == 'automation' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.3 8.1l3.5 7.6M16.7 8.1l-3.5 7.6"/></svg>
+              {% elif mod.id == 'unbound' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M14 6l6 6-6 6"/><circle cx="6" cy="12" r="2"/></svg>
+              {% elif mod.id == 'dnssec' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l1.8 1.8 3.5-3.6"/></svg>
+              {% elif mod.id == 'dot-doh' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              {% elif mod.id == 'supervision' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>
+              {% elif mod.id == 'ml-detection' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M4.9 6.9l2.8 2.8M16.3 14.3l2.8 2.8M3 12h4M17 12h4M4.9 17.1l2.8-2.8M16.3 9.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>
+              {% elif mod.id == 'ai-agent' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M5 19h14"/></svg>
+              {% else %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              {% endif %}
+            </span>
+            <span class="nav-text">{{ mod.label }}</span>
+            {% if mod.status == 'upcoming' %}
+              <span class="nav-chip">À venir</span>
+            {% else %}
+              <span class="nav-dot" title="Opérationnel"></span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="status-legend">
+          <span class="legend-item"><i class="dot dot-ok"></i>Opérationnel</span>
+          <span class="legend-item"><i class="dot dot-run"></i>En cours</span>
+          <span class="legend-item"><i class="dot dot-warn"></i>Indisponible</span>
+          <span class="legend-item"><i class="dot dot-err"></i>Erreur</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-title-group">
+          <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Ouvrir le menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div>
+            <h1 class="page-heading">{% block page_title %}Console DNS{% endblock %}</h1>
+            <p class="page-sub">{% block page_subtitle %}Supervision et contrôle du laboratoire DNS{% endblock %}</p>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span class="zone-chip"><i class="dot dot-cyan"></i>Zone <span class="mono">lab.test</span></span>
+          {% block topbar_actions %}{% endblock %}
+        </div>
+      </header>
+
+      <main class="main-stage">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

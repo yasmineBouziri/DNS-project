@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Resolver Unbound — DNS Console{% endblock %}
+{% block page_title %}Resolver Unbound{% endblock %}
+{% block page_subtitle %}Contrôle et tests de résolution via le résolveur Unbound (10.10.10.20){% endblock %}
+
+{% block topbar_actions %}
+  <span class="sync-stamp mono" id="labSyncStamp">
+    {% if lab_status.checked_at %}Synchro {{ lab_status.checked_at[11:19] }}{% else %}Synchro auto…{% endif %}
+  </span>
+  <button type="button" class="btn btn-ghost btn-sm" id="btnCheckLab">Actualiser</button>
+{% endblock %}
+
+{% block content %}
+<div data-lab-auto="1"></div>
+
+<!-- Indicateurs synthétiques du résolveur -->
+{% set rsvc = lab_status.services.get('resolver') %}
+<section class="metrics-strip metrics-strip-3" data-service-card="resolver">
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Service Unbound</span>
+      {% if rsvc %}
+        <span class="pill {{ 'pill-ok' if rsvc.active else 'pill-warn' }}" data-service-badge="resolver">
+          {{ 'Opérationnel (' ~ rsvc.state ~ ')' if rsvc.active else rsvc.state }}
+        </span>
+      {% else %}
+        <span class="pill pill-neutral" data-service-badge="resolver">Non vérifié</span>
+      {% endif %}
+    </div>
+    <div class="metric-num metric-num-sm mono" data-service-state-text="resolver">
+      {% if rsvc %}systemd · {{ rsvc.state }}{% else %}systemd · unbound{% endif %}
+    </div>
+    <div class="metric-foot">VM <code>resolver</code> · état synchronisé automatiquement</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Interface d'écoute</span>
+      <span class="pill pill-ok">zone-clients</span>
+    </div>
+    <div class="metric-num mono">10.10.10.20:53</div>
+    <div class="metric-foot">Accessible depuis le sous-réseau <code>10.10.10.0/24</code></div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Transfert zone locale</span>
+      <span class="pill pill-neutral">lab.test</span>
+    </div>
+    <div class="metric-num mono">→ 10.10.20.30</div>
+    <div class="metric-foot">Forwarding vers BIND9 Primary (zone-dns)</div>
+  </div>
+</section>
+
+<!-- Panneau de test via Unbound -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Tester la résolution via Unbound</h2>
+      <p class="panel-sub">Exécution sur la VM <code>client</code> avec vidage du cache local avant requête</p>
+    </div>
+    <div class="quick-domain-chips">
+      <button type="button" class="chip-btn" data-fill-domain="www.lab.test" data-fill-type="A">www.lab.test</button>
+      <button type="button" class="chip-btn" data-fill-domain="mail.lab.test" data-fill-type="A">mail.lab.test</button>
+      <button type="button" class="chip-btn" data-fill-domain="ns1.lab.test" data-fill-type="A">ns1.lab.test</button>
+      <button type="button" class="chip-btn" data-fill-domain="lab.test" data-fill-type="NS">lab.test (NS)</button>
+    </div>
+  </div>
+
+  <form class="command-form dns-query-form" data-history-key="unbound_history">
+    <div class="cmd-grid">
+      <div class="field field-grow">
+        <label for="unboundDomain">Domaine à résoudre</label>
+        <input type="text" id="unboundDomain" name="domain" value="www.lab.test" placeholder="ex: www.lab.test" required>
+      </div>
+      <div class="field">
+        <label for="unboundType">Type DNS</label>
+        <select id="unboundType" name="rdtype">
+          {% for rt in supported_rdtypes %}
+            <option value="{{ rt }}" {% if rt == 'A' %}selected{% endif %}>{{ rt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field field-med">
+        <label for="unboundMode">Chemin de résolution</label>
+        <select id="unboundMode" name="nameserver">
+          <option value="10.10.10.20">Directement Unbound (10.10.10.20)</option>
+          <option value="">Chemin client complet (stub → Unbound)</option>
+        </select>
+      </div>
+      <div class="field field-btn">
+        <button type="submit" class="btn btn-primary">Tester la résolution</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Résultat structuré -->
+  <div class="query-result-stage hidden" id="dnsQueryResultStage">
+    <div class="result-banner">
+      <div class="result-main">
+        <span class="pill" data-qres="status"></span>
+        <span class="result-domain mono" data-qres="domain"></span>
+        <span class="pill pill-neutral mono" data-qres="rdtype"></span>
+        <span class="result-target mono" data-qres="server"></span>
+      </div>
+      <div class="result-latency">
+        <span class="latency-val mono" data-qres="duration"></span>
+        <div class="latency-bar"><span class="latency-fill" data-qres="bar"></span></div>
+      </div>
+    </div>
+    <div class="result-records mono" data-qres="records"></div>
+  </div>
+</section>
+
+<!-- Historique des tests Unbound -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Historique des requêtes Unbound</h2>
+      <p class="panel-sub">Requêtes effectuées durant la session</p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm btn-clear-query-history" data-history-key="unbound_history">Effacer</button>
+  </div>
+  <div class="query-history-list" id="queryHistoryList" data-history-key="unbound_history">
+    <div class="empty-panel">Aucune requête exécutée pour le moment.</div>
+  </div>
+</section>
+{% endblock %}

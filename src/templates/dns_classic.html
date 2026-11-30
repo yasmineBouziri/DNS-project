@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}DNS classique — DNS Console{% endblock %}
+{% block page_title %}DNS classique{% endblock %}
+{% block page_subtitle %}Interrogation des serveurs autoritaires BIND9 depuis la VM client{% endblock %}
+
+{% block topbar_actions %}
+  <span class="sync-stamp mono" id="labSyncStamp">
+    {% if lab_status.checked_at %}Synchro {{ lab_status.checked_at[11:19] }}{% else %}Synchro auto…{% endif %}
+  </span>
+  <button type="button" class="btn btn-ghost btn-sm" id="btnCheckLab">Actualiser</button>
+{% endblock %}
+
+{% block content %}
+<div data-lab-auto="1"></div>
+
+<!-- Statut des serveurs autoritaires -->
+<section class="server-strip">
+  {% for key, title, ip in [('primary', 'BIND9 Primary', '10.10.20.30 · zone-dns'), ('secondary', 'BIND9 Secondary', '10.10.20.31 · zone-dns')] %}
+    {% set svc = lab_status.services.get(key) %}
+    <div class="server-pill-card" data-service-card="{{ key }}">
+      <div>
+        <div class="server-name">{{ title }}</div>
+        <div class="server-ip mono">{{ ip }}</div>
+      </div>
+      {% if svc %}
+        <span class="pill {{ 'pill-ok' if svc.active else 'pill-warn' }}" data-service-badge="{{ key }}">
+          {{ 'Opérationnel (' ~ svc.state ~ ')' if svc.active else svc.state }}
+        </span>
+      {% else %}
+        <span class="pill pill-neutral" data-service-badge="{{ key }}">Non vérifié</span>
+      {% endif %}
+    </div>
+  {% endfor %}
+</section>
+
+<!-- Panneau de requête DNS -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Exécuter une requête DNS</h2>
+      <p class="panel-sub">Résolution directe exécutée depuis la VM <code>client</code> vers le serveur autoritaire cible</p>
+    </div>
+    <div class="quick-domain-chips">
+      <button type="button" class="chip-btn" data-fill-domain="www.lab.test" data-fill-type="A">www.lab.test</button>
+      <button type="button" class="chip-btn" data-fill-domain="ns2.lab.test" data-fill-type="A">ns2.lab.test</button>
+      <button type="button" class="chip-btn" data-fill-domain="lab.test" data-fill-type="MX">lab.test (MX)</button>
+      <button type="button" class="chip-btn" data-fill-domain="lab.test" data-fill-type="NS">lab.test (NS)</button>
+    </div>
+  </div>
+
+  <form class="command-form dns-query-form" data-history-key="dns_classic_history">
+    <div class="cmd-grid">
+      <div class="field field-grow">
+        <label for="dnsClassicDomain">Domaine à interroger</label>
+        <input type="text" id="dnsClassicDomain" name="domain" value="www.lab.test" placeholder="ex: www.lab.test" required>
+      </div>
+      <div class="field">
+        <label for="dnsClassicType">Enregistrement</label>
+        <select id="dnsClassicType" name="rdtype">
+          {% for rt in supported_rdtypes %}
+            <option value="{{ rt }}" {% if rt == 'A' %}selected{% endif %}>{{ rt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field field-med">
+        <label for="dnsClassicServer">Serveur cible</label>
+        <select id="dnsClassicServer" name="nameserver">
+          <option value="10.10.20.30">Primary · 10.10.20.30</option>
+          <option value="10.10.20.31">Secondary · 10.10.20.31</option>
+        </select>
+      </div>
+      <div class="field field-btn">
+        <button type="submit" class="btn btn-primary">Lancer la requête</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Résultat DNS structuré -->
+  <div class="query-result-stage hidden" id="dnsQueryResultStage">
+    <div class="result-banner">
+      <div class="result-main">
+        <span class="pill" data-qres="status"></span>
+        <span class="result-domain mono" data-qres="domain"></span>
+        <span class="pill pill-neutral mono" data-qres="rdtype"></span>
+        <span class="result-target mono" data-qres="server"></span>
+      </div>
+      <div class="result-latency">
+        <span class="latency-val mono" data-qres="duration"></span>
+        <div class="latency-bar"><span class="latency-fill" data-qres="bar"></span></div>
+      </div>
+    </div>
+    <div class="result-records mono" data-qres="records"></div>
+  </div>
+</section>
+
+<!-- Historique des requêtes de la session -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Historique des requêtes</h2>
+      <p class="panel-sub">Requêtes exécutées depuis cette console au cours de la session</p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm btn-clear-query-history" data-history-key="dns_classic_history">Effacer</button>
+  </div>
+  <div class="query-history-list" id="queryHistoryList" data-history-key="dns_classic_history">
+    <div class="empty-panel">Aucune requête exécutée pour le moment.</div>
+  </div>
+</section>
+{% endblock %}

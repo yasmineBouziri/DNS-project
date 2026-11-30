@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ module.label }} — À venir{% endblock %}
+{% block page_title %}{{ module.label }}{% endblock %}
+{% block page_subtitle %}{{ module.description }}{% endblock %}
+
+{% block content %}
+<section class="panel upcoming-stage">
+  <div class="upcoming-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3 2"/>
+    </svg>
+  </div>
+  <span class="pill pill-upcoming">{{ module.status_label }}</span>
+  <h2>{{ module.label }} — Module en attente d'intégration</h2>
+  <p class="upcoming-copy">
+    Ce module fait partie de l'architecture cible du laboratoire, mais ses services backend ne sont pas encore intégrés.
+    Aucune donnée factice n'est affichée ici.
+  </p>
+  <div class="upcoming-btns">
+    <a class="btn btn-primary" href="{{ url_for('network_capture_page') }}">Aller vers Network Capture</a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Retour au Dashboard</a>
+  </div>
+</section>
+{% endblock %}

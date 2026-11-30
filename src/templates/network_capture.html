@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+{% block title %}Network Capture — DNS Console{% endblock %}
+{% block page_title %}Network Capture{% endblock %}
+{% block page_subtitle %}Orchestration TShark client &amp; resolver, intégrité SHA-256 et inspection PCAP{% endblock %}
+
+{% block topbar_actions %}
+  <span id="captureJobBadge" class="pill {{ 'pill-run' if active_job else 'pill-ok' }}">
+    {{ 'Capture en cours' if active_job else 'Prêt' }}
+  </span>
+{% endblock %}
+
+{% block content %}
+<!-- 1. Panneau de lancement & Progression -->
+<section class="panel panel-highlight">
+  <div class="panel-head">
+    <div>
+      <h2>Lancer un test DNS avec captures synchronisées</h2>
+      <p class="panel-sub">Un même <code>test_id</code> corrèle la requête DNS, la capture côté <strong>client</strong> et la capture côté <strong>resolver</strong></p>
+    </div>
+    <div class="quick-domain-chips">
+      <button type="button" class="chip-btn" data-cap-domain="www.lab.test" data-cap-type="A">www.lab.test</button>
+      <button type="button" class="chip-btn" data-cap-domain="ns2.lab.test" data-cap-type="A">ns2.lab.test</button>
+      <button type="button" class="chip-btn" data-cap-domain="mail.lab.test" data-cap-type="A">mail.lab.test</button>
+      <button type="button" class="chip-btn" data-cap-domain="lab.test" data-cap-type="MX">lab.test (MX)</button>
+    </div>
+  </div>
+
+  <form id="captureTestForm" class="command-form">
+    <div class="cmd-grid">
+      <div class="field field-grow">
+        <label for="captureDomain">Nom de domaine</label>
+        <input type="text" id="captureDomain" name="domain" value="www.lab.test" placeholder="ex: www.lab.test" required>
+      </div>
+      <div class="field">
+        <label for="captureRdtype">Type DNS</label>
+        <select id="captureRdtype" name="rdtype">
+          {% for rt in supported_rdtypes %}
+            <option value="{{ rt }}" {% if rt == 'A' %}selected{% endif %}>{{ rt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="captureFilter">Filtre TShark</label>
+        <input type="text" id="captureFilter" name="capture_filter" value="port 53" placeholder="port 53">
+      </div>
+      <div class="field field-btn">
+        <button type="submit" id="btnRunCaptureTest" class="btn btn-primary" {% if active_job %}disabled{% endif %}>
+          Lancer test &amp; captures
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Visualisation de progression asynchrone -->
+  <div id="captureProgressBox" class="progress-stage {% if not active_job %}hidden{% endif %}"
+       data-active-job-id="{{ active_job.job_id if active_job else '' }}">
+    <div class="progress-top">
+      <div class="progress-title">
+        <span class="pulse-dot"></span>
+        <span id="captureProgressText">
+          {% if active_job %}
+            Orchestration en cours pour <strong class="mono">{{ active_job.domain }}</strong> ({{ active_job.rdtype }})…
+          {% endif %}
+        </span>
+      </div>
+      <span class="progress-timer mono" id="captureElapsed">{{ "%.1f s"|format(active_job.elapsed_s) if active_job else '0.0 s' }}</span>
+    </div>
+    <div class="pipeline-steps">
+      <div class="step-pill is-active">1. Interfaces</div>
+      <div class="step-pill is-active">2. TShark Client &amp; Resolver</div>
+      <div class="step-pill is-active">3. Résolution DNS</div>
+      <div class="step-pill">4. Transfert &amp; SHA-256</div>
+    </div>
+  </div>
+
+  <div id="captureErrorBox" class="banner-error hidden"></div>
+</section>
+
+{% if selection_error %}
+<div class="banner-error">{{ selection_error }}</div>
+{% endif %}
+
+<!-- 2. Session sélectionnée : lien DNS <-> Captures Client & Resolver -->
+<section class="panel" id="captureDetailSection">
+  <div class="panel-head">
+    <div>
+      <div class="session-title-row">
+        <h2>Corrélation du test</h2>
+        {% if selected_detail %}
+          <span class="id-badge mono" id="selectedTestId">{{ selected_detail.test_id }}</span>
+        {% else %}
+          <span class="id-badge mono" id="selectedTestId">—</span>
+        {% endif %}
+      </div>
+      <p class="panel-sub" id="selectedTestSubtitle">
+        {% if selected_detail %}
+          Exécuté le {{ selected_detail.start_timestamp[:19].replace('T', ' ') if selected_detail.start_timestamp else '—' }}
+        {% else %}
+          Sélectionnez un test dans l'historique ou lancez une nouvelle capture.
+        {% endif %}
+      </p>
+    </div>
+    <div class="panel-actions" id="metadataActions">
+      {% if selected_detail %}
+        <button type="button" class="btn btn-secondary btn-sm" id="btnViewMetadata"
+                data-test-id="{{ selected_detail.test_id }}">Consulter metadata.json</button>
+        <a class="btn btn-ghost btn-sm" id="linkDownloadMetadata"
+           href="{{ url_for('download_capture_file', test_id=selected_detail.test_id, filename='metadata.json') }}">
+          Télécharger JSON
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Bandeau Résultat DNS lié aux deux captures -->
+  <div id="dnsResultPanel" class="dns-telemetry-bar {% if not selected_detail %}hidden{% endif %}">
+    <div class="telem-cell">
+      <span class="telem-label">Résolution DNS</span>
+      <div id="resDnsStatus">
+        {% if selected_detail %}
+          <span class="pill {{ 'pill-ok' if selected_detail.dns_result.status == 'success' else 'pill-err' }}">
+            {{ 'Succès' if selected_detail.dns_result.status == 'success' else 'Erreur' }}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="telem-cell">
+      <span class="telem-label">Requête</span>
+      <div id="resDnsDomain" class="mono telem-val">
+        {% if selected_detail %}{{ selected_detail.domain }} ({{ selected_detail.rdtype }}){% endif %}
+      </div>
+    </div>
+    <div class="telem-cell telem-cell-wide">
+      <span class="telem-label">Réponse obtenue</span>
+      <div id="resDnsAddresses" class="mono telem-cyan">
+        {% if selected_detail %}
+          {% if selected_detail.dns_result.addresses %}
+            {{ selected_detail.dns_result.addresses | join(', ') }}
+          {% else %}
+            {{ selected_detail.dns_result.error or 'Aucun résultat' }}
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="telem-cell">
+      <span class="telem-label">Durée DNS / Totale</span>
+      <div id="resDnsDuration" class="mono telem-val">
+        {% if selected_detail %}
+          {{ selected_detail.dns_result.duration_ms }} ms
+          {% if selected_detail.duration_s is not none %} · {{ "%.2f s"|format(selected_detail.duration_s) }}{% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Deux panneaux distincts : Client <-> Resolver -->
+  <div class="capture-pair-grid" id="captureRoleCards">
+    {% for role_key, role_title, role_ip in [('client', 'Capture Client', '10.10.10.10'), ('resolver', 'Capture Resolver', '10.10.10.20')] %}
+      {% set cap = selected_detail.captures.get(role_key) if selected_detail else None %}
+      <article class="capture-panel" data-role-card="{{ role_key }}">
+        <div class="capture-panel-head">
+          <div>
+            <div class="capture-role-title">
+              <h3>{{ role_title }}</h3>
+              <span class="mono role-ip-tag">{{ role_ip }}</span>
+            </div>
+            <p class="capture-scope" data-role-scope>
+              {% if cap %}
+                {{ cap.capture_scope }}
+              {% elif role_key == 'resolver' %}
+                Trafic client ↔ resolver observé sur l'interface côté client (zone-clients), et non resolver ↔ serveur primaire.
+              {% else %}
+                Trafic DNS émis et reçu par la VM client sur zone-clients.
+              {% endif %}
+            </p>
+          </div>
+          {% if cap %}
+            {% if cap.retrieved and cap.valid %}
+              <span class="pill pill-ok" data-role-status>Valide</span>
+            {% elif cap.retrieved %}
+              <span class="pill pill-err" data-role-status>Invalide</span>
+            {% else %}
+              <span class="pill pill-err" data-role-status>Échec</span>
+            {% endif %}
+          {% else %}
+            <span class="pill pill-neutral" data-role-status>Aucune donnée</span>
+          {% endif %}
+        </div>
+
+        <div class="capture-kpis">
+          <div class="cap-kpi">
+            <span class="cap-kpi-label">Interface</span>
+            <span class="cap-kpi-val mono cyan" data-field="interface">{{ cap.interface if cap else '—' }}</span>
+          </div>
+          <div class="cap-kpi">
+            <span class="cap-kpi-label">Paquets</span>
+            <span class="cap-kpi-val mono cyan" data-field="packets">{{ cap.packet_count if cap and cap.packet_count is not none else '—' }}</span>
+          </div>
+          <div class="cap-kpi">
+            <span class="cap-kpi-label">Taille PCAP</span>
+            <span class="cap-kpi-val mono" data-field="size">{{ (cap.file_size ~ ' B') if cap and cap.file_exists else 'Absent' }}</span>
+          </div>
+        </div>
+
+        <div class="capture-checks">
+          <div class="check-row">
+            <span class="check-label">Validité PCAP</span>
+            <div data-field="valid">
+              {% if cap %}
+                {% if cap.valid %}
+                  <span class="pill pill-ok">Lisible (local{% if cap.remote_tshark_valid %} + TShark VM{% endif %})</span>
+                {% else %}
+                  <span class="pill pill-err">{{ cap.error or 'Corrompu' }}</span>
+                {% endif %}
+              {% else %}
+                <span class="pill pill-neutral">—</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="check-row">
+            <span class="check-label">Intégrité SHA-256</span>
+            <div data-field="sha256" class="sha-box">
+              {% if cap and cap.sha256_verified %}
+                <span class="pill pill-ok">Vérifié</span>
+                <span class="sha-digest mono" title="{{ cap.sha256 }}">{{ cap.sha256 }}</span>
+              {% elif cap and cap.sha256 %}
+                <span class="pill pill-err">Écart détecté</span>
+                <span class="sha-digest mono">{{ cap.sha256 }}</span>
+              {% else %}
+                <span class="pill pill-neutral">Non vérifié</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="capture-actions" data-role-actions>
+          {% if selected_detail and cap and cap.file_exists %}
+            <a class="btn btn-primary btn-sm"
+               href="{{ url_for('download_capture_file', test_id=selected_detail.test_id, filename=role_key ~ '.pcap') }}">
+              Télécharger {{ role_key }}.pcap
+            </a>
+            {% if wireshark_status.available %}
+              <button type="button" class="btn btn-secondary btn-sm btn-open-wireshark"
+                      data-test-id="{{ selected_detail.test_id }}"
+                      data-filename="{{ role_key }}.pcap">
+                Ouvrir dans Wireshark
+              </button>
+            {% endif %}
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 3. Historique visuel des captures -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Historique des captures</h2>
+      <p class="panel-sub">Sessions réelles lues depuis <code>captures/&lt;test_id&gt;/metadata.json</code></p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshHistory">Actualiser</button>
+  </div>
+
+  <div class="history-stream" id="historyStream">
+    {% if history %}
+      {% for item in history %}
+        {% set c = item.captures.get('client', {}) %}
+        {% set r = item.captures.get('resolver', {}) %}
+        <div class="history-card {% if selected_detail and selected_detail.test_id == item.test_id %}is-selected{% endif %}"
+             data-history-id="{{ item.test_id }}">
+          <div class="history-main">
+            <div class="history-top">
+              <span class="node-dot {{ 'dot-ok' if item.dns_result.status == 'success' else 'dot-err' }}"></span>
+              <strong class="history-domain">{{ item.domain }}</strong>
+              <span class="pill pill-neutral mono">{{ item.rdtype }}</span>
+              <span class="mono history-answer">
+                {{ item.dns_result.addresses | join(', ') if item.dns_result.addresses else (item.dns_result.error or 'Échec') }}
+              </span>
+            </div>
+            <div class="history-sub mono">
+              <span>{{ item.test_id }}</span>
+              <span>· {{ item.start_timestamp[:19].replace('T', ' ') if item.start_timestamp else '—' }}</span>
+              {% if item.duration_s is not none %}<span>· {{ "%.2f s"|format(item.duration_s) }}</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="history-right">
+            <div class="history-pills">
+              <span class="pill {{ 'pill-ok' if c.get('valid') else 'pill-err' }}">Client {{ c.get('packet_count', 0) }} pkt</span>
+              <span class="pill {{ 'pill-ok' if r.get('valid') else 'pill-err' }}">Resolver {{ r.get('packet_count', 0) }} pkt</span>
+            </div>
+            <div class="history-btns">
+              <button type="button" class="btn btn-secondary btn-sm btn-select-test" data-test-id="{{ item.test_id }}">Inspecter</button>
+              <a class="btn btn-ghost btn-sm"
+                 href="{{ url_for('download_capture_file', test_id=item.test_id, filename='metadata.json') }}">JSON</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-panel">Aucun test enregistré dans <code>captures/</code>.</div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 4. Intégration Wireshark facultative -->
+<section class="panel panel-compact">
+  <div class="panel-head">
+    <div>
+      <h2>Wireshark (poste hôte Windows)</h2>
+      <p id="wiresharkMessage" class="panel-sub">{{ wireshark_status.message }}</p>
+    </div>
+    <span id="wiresharkStatusBadge" class="pill {{ 'pill-ok' if wireshark_status.available else 'pill-warn' }}">
+      {{ 'Détecté' if wireshark_status.available else 'Indisponible' }}
+    </span>
+  </div>
+
+  <form id="wiresharkConfigForm" class="command-form">
+    <div class="cmd-grid">
+      <div class="field field-grow">
+        <label for="wiresharkPathInput">Chemin facultatif vers <code>Wireshark.exe</code></label>
+        <input type="text" id="wiresharkPathInput" name="wireshark_path"
+               value="{{ wireshark_status.configured_path or '' }}"
+               placeholder="ex: C:\Program Files\Wireshark\Wireshark.exe">
+      </div>
+      <div class="field field-btn">
+        <button type="submit" class="btn btn-secondary">Vérifier / Enregistrer</button>
+      </div>
+    </div>
+  </form>
+  <div id="wiresharkActionMsg" class="panel-sub" style="margin-top:0.5rem;"></div>
+</section>
+
+<!-- Modal d'inspection JSON -->
+<div id="metadataModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="metadataModalTitle">
+  <div class="modal-backdrop" id="metadataModalCloseBg"></div>
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="metadataModalTitle" class="mono">metadata.json</h3>
+      <button type="button" class="btn btn-ghost btn-sm" id="metadataModalClose">Fermer</button>
+    </div>
+    <pre id="metadataModalPre" class="json-viewer mono"></pre>
+  </div>
+</div>
+{% endblock %}

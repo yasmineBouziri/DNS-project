@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — DNS Console{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Vue d'ensemble du laboratoire multi-zones et activité récente{% endblock %}
+
+{% block topbar_actions %}
+  <span class="sync-stamp mono" id="labSyncStamp">
+    {% if lab_status.checked_at %}Synchro {{ lab_status.checked_at[11:19] }}{% else %}Synchro auto…{% endif %}
+  </span>
+  <button class="btn btn-ghost btn-sm" id="btnCheckLab" type="button">Actualiser</button>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('network_capture_page') }}">Lancer une capture</a>
+{% endblock %}
+
+{% block content %}
+<div data-lab-auto="1"></div>
+
+<!-- Indicateurs synthétiques (données réelles uniquement, synchronisées automatiquement) -->
+<section class="metrics-strip">
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Machines disponibles</span>
+      {% if lab_status.vms_ok is none %}
+        <span class="pill pill-neutral" id="kpiVmPill">Non vérifié</span>
+      {% elif lab_status.vms_ok and lab_status.vms_running > 0 %}
+        <span class="pill pill-ok" id="kpiVmPill">Actif</span>
+      {% elif lab_status.vms_ok %}
+        <span class="pill pill-warn" id="kpiVmPill">Arrêtées</span>
+      {% else %}
+        <span class="pill pill-err" id="kpiVmPill">Erreur</span>
+      {% endif %}
+    </div>
+    <div class="metric-num mono" id="kpiVmCount">
+      {% if lab_status.vms_running is not none %}{{ lab_status.vms_running }} / {{ lab_status.vms_total }}{% else %}— / {{ topology|length }}{% endif %}
+    </div>
+    <div class="metric-foot">VMs Vagrant actives</div>
+  </div>
+
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Services DNS actifs</span>
+      {% if lab_status.services_active is none %}
+        <span class="pill pill-neutral" id="kpiSvcPill">Non vérifié</span>
+      {% elif lab_status.services_active == lab_status.services_total %}
+        <span class="pill pill-ok" id="kpiSvcPill">Tous actifs</span>
+      {% elif lab_status.services_active > 0 %}
+        <span class="pill pill-warn" id="kpiSvcPill">Partiel</span>
+      {% else %}
+        <span class="pill pill-err" id="kpiSvcPill">Inactif</span>
+      {% endif %}
+    </div>
+    <div class="metric-num mono" id="kpiSvcCount">
+      {% if lab_status.services_active is not none %}{{ lab_status.services_active }} / {{ lab_status.services_total }}{% else %}— / 3{% endif %}
+    </div>
+    <div class="metric-foot">BIND9 Primary, Secondary &amp; Unbound</div>
+  </div>
+
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Captures enregistrées</span>
+      <span class="pill pill-ok">Réel</span>
+    </div>
+    <div class="metric-num mono">{{ total_captures }}</div>
+    <div class="metric-foot">Sessions PCAP archivées</div>
+  </div>
+
+  <div class="metric-tile">
+    <div class="metric-head">
+      <span>Dernier test DNS</span>
+      {% if history %}
+        {% set last = history[0] %}
+        <span class="pill {{ 'pill-ok' if last.dns_result.status == 'success' else 'pill-err' }}">
+          {{ 'Succès' if last.dns_result.status == 'success' else 'Erreur' }}
+        </span>
+      {% else %}
+        <span class="pill pill-neutral">Aucun</span>
+      {% endif %}
+    </div>
+    <div class="metric-num metric-num-sm mono">
+      {% if history %}{{ history[0].domain }}{% else %}—{% endif %}
+    </div>
+    <div class="metric-foot">
+      {% if history %}
+        <span class="mono">{{ history[0].dns_result.addresses | join(', ') if history[0].dns_result.addresses else '—' }}</span>
+        · {{ history[0].dns_result.duration_ms }} ms
+      {% else %}
+        Aucune exécution enregistrée
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Visualisation graphique de la topologie du laboratoire -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Topologie réseau du laboratoire</h2>
+      <p class="panel-sub">3 zones isolées interconnectées par le routeur Linux — états réels actualisés automatiquement</p>
+    </div>
+  </div>
+
+  <div class="topology-canvas">
+    <!-- Zone Clients -->
+    <div class="zone-cluster zone-clients">
+      <div class="zone-header">
+        <span class="zone-title">zone-clients</span>
+        <span class="zone-cidr mono">10.10.10.0/24</span>
+      </div>
+      <div class="node-stack">
+        {% for vm_name, vm_ip, vm_role, is_opt in [
+          ('client', '10.10.10.10', 'Émission DNS · Capture eth1', false),
+          ('resolver', '10.10.10.20', 'Unbound · Capture eth1', false),
+          ('attacker', '10.10.10.40', 'Sécurité (à la demande)', true)
+        ] %}
+          {% set vm_st = lab_status.vms.get(vm_name) %}
+          <div class="topo-node {% if is_opt %}topo-node-optional{% endif %}" data-vm-node="{{ vm_name }}">
+            <div class="topo-node-top">
+              <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ vm_name }}"></span>
+              <strong>{{ vm_name }}</strong>
+              <span class="node-state mono" data-vm-state="{{ vm_name }}">{{ vm_st or 'Non vérifié' }}</span>
+            </div>
+            <div class="topo-node-ip mono">{{ vm_ip }}</div>
+            <div class="topo-node-role">{{ vm_role }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Connecteur gauche -->
+    <div class="topo-link" aria-hidden="true">
+      <span class="link-line"></span>
+      <span class="link-tag mono">.10.1</span>
+    </div>
+
+    <!-- Routeur Central -->
+    {% set r_st = lab_status.vms.get('router') %}
+    <div class="router-hub" data-vm-node="router">
+      <div class="router-badge">ROUTEUR</div>
+      <div class="topo-node-top" style="justify-content:center;">
+        <span class="node-dot {{ 'dot-ok' if r_st == 'running' else ('dot-warn' if r_st else 'dot-muted') }}" data-vm-dot="router"></span>
+        <strong>router</strong>
+      </div>
+      <div class="node-state mono" data-vm-state="router">{{ r_st or 'Non vérifié' }}</div>
+      <div class="router-ips mono">
+        <span>10.10.10.1</span>
+        <span>10.10.20.1</span>
+        <span>10.10.30.1</span>
+      </div>
+      <div class="topo-node-role">IP forwarding inter-zones</div>
+    </div>
+
+    <!-- Branches droite -->
+    <div class="topo-branches">
+      <div class="branch-row">
+        <div class="topo-link" aria-hidden="true">
+          <span class="link-line"></span>
+          <span class="link-tag mono">.20.1</span>
+        </div>
+        <div class="zone-cluster zone-dns">
+          <div class="zone-header">
+            <span class="zone-title">zone-dns</span>
+            <span class="zone-cidr mono">10.10.20.0/24</span>
+          </div>
+          <div class="node-pair">
+            {% for vm_name, vm_ip, vm_role in [
+              ('primary', '10.10.20.30', 'BIND9 Principal'),
+              ('secondary', '10.10.20.31', 'BIND9 Secondaire')
+            ] %}
+              {% set vm_st = lab_status.vms.get(vm_name) %}
+              <div class="topo-node" data-vm-node="{{ vm_name }}">
+                <div class="topo-node-top">
+                  <span class="node-dot {{ 'dot-ok' if vm_st == 'running' else ('dot-warn' if vm_st else 'dot-muted') }}" data-vm-dot="{{ vm_name }}"></span>
+                  <strong>{{ vm_name }}</strong>
+                  <span class="node-state mono" data-vm-state="{{ vm_name }}">{{ vm_st or 'Non vérifié' }}</span>
+                </div>
+                <div class="topo-node-ip mono">{{ vm_ip }}</div>
+                <div class="topo-node-role">{{ vm_role }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="branch-row">
+        <div class="topo-link" aria-hidden="true">
+          <span class="link-line"></span>
+          <span class="link-tag mono">.30.1</span>
+        </div>
+        <div class="zone-cluster zone-supervision">
+          <div class="zone-header">
+            <span class="zone-title">zone-supervision</span>
+            <span class="zone-cidr mono">10.10.30.0/24</span>
+          </div>
+          {% set sup_st = lab_status.vms.get('supervision') %}
+          <div class="topo-node" data-vm-node="supervision">
+            <div class="topo-node-top">
+              <span class="node-dot {{ 'dot-ok' if sup_st == 'running' else ('dot-warn' if sup_st else 'dot-muted') }}" data-vm-dot="supervision"></span>
+              <strong>supervision</strong>
+              <span class="node-state mono" data-vm-state="supervision">{{ sup_st or 'Non vérifié' }}</span>
+            </div>
+            <div class="topo-node-ip mono">10.10.30.50</div>
+            <div class="topo-node-role">Prometheus (module à venir)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="split-2">
+  <!-- Activité récente -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Activité récente</h2>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('network_capture_page') }}">Tout voir</a>
+    </div>
+    {% if history %}
+      <div class="activity-feed">
+        {% for item in history %}
+          {% set c = item.captures.get('client', {}) %}
+          {% set r = item.captures.get('resolver', {}) %}
+          <a class="activity-item" href="{{ url_for('network_capture_page', test_id=item.test_id) }}">
+            <div class="activity-left">
+              <span class="node-dot {{ 'dot-ok' if item.dns_result.status == 'success' else 'dot-err' }}"></span>
+              <div>
+                <div class="activity-title">
+                  <strong>{{ item.domain }}</strong>
+                  <span class="pill pill-neutral mono">{{ item.rdtype }}</span>
+                  <span class="mono activity-ip">
+                    {{ item.dns_result.addresses | join(', ') if item.dns_result.addresses else (item.dns_result.error or 'Échec') }}
+                  </span>
+                </div>
+                <div class="activity-meta mono">
+                  {{ item.test_id }} · {{ item.start_timestamp[:19].replace('T', ' ') if item.start_timestamp else '—' }}
+                  {% if item.duration_s is not none %} · {{ "%.1f s"|format(item.duration_s) }}{% endif %}
+                </div>
+              </div>
+            </div>
+            <div class="activity-badges">
+              <span class="pill {{ 'pill-ok' if c.get('valid') else 'pill-err' }}">C {{ c.get('packet_count', 0) }} pkt</span>
+              <span class="pill {{ 'pill-ok' if r.get('valid') else 'pill-err' }}">R {{ r.get('packet_count', 0) }} pkt</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-panel">Aucun test avec capture enregistré pour le moment.</div>
+    {% endif %}
+  </div>
+
+  <!-- Accès rapides & Modules -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Accès rapides &amp; Modules</h2>
+    </div>
+    <div class="quick-actions-grid">
+      <a class="quick-card" href="{{ url_for('network_capture_page') }}">
+        <div class="quick-title">Network Capture</div>
+        <div class="quick-desc">Lancer un test DNS avec captures client &amp; resolver et vérification SHA-256.</div>
+      </a>
+      <a class="quick-card" href="{{ url_for('dns_classic_page') }}">
+        <div class="quick-title">DNS classique</div>
+        <div class="quick-desc">Interroger directement Primary (10.10.20.30) ou Secondary (10.10.20.31).</div>
+      </a>
+      <a class="quick-card" href="{{ url_for('unbound_page') }}">
+        <div class="quick-title">Resolver Unbound</div>
+        <div class="quick-desc">Tester la résolution récursive via Unbound (10.10.10.20) et son état.</div>
+      </a>
+      <a class="quick-card" href="{{ url_for('automation_page') }}">
+        <div class="quick-title">Automatisation</div>
+        <div class="quick-desc">Inspecter la topologie réseau et l'état réel des 7 VMs Vagrant.</div>
+      </a>
+    </div>
+
+    <div class="roadmap-strip">
+      <span class="roadmap-label">Feuille de route :</span>
+      {% for mod in nav_modules if mod.status == 'upcoming' %}
+        <a href="{{ url_for('upcoming_page', module_id=mod.id) }}" class="pill pill-upcoming">{{ mod.label }} · À venir</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
