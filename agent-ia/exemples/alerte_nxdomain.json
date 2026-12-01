@@ -1,0 +1,11 @@
+{
+  "alert_id": "ALR-TEST-NX",
+  "timestamp": "2026-11-24T16:10:00Z",
+  "anomaly_type": "nxdomain_burst",
+  "severity": "medium",
+  "score": 0.88,
+  "source_ip": "10.10.10.40",
+  "target": "resolver (10.10.10.20)",
+  "transport": "classic",
+  "features": { "qps": 120, "nxdomain_rate": 22 }
+}
