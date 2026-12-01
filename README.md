@@ -165,3 +165,4 @@ Prévu ensuite : installation des outils communs et synchronisation de l'horloge
 | Un test réseau échoue | `vagrant ssh <vm> -c "ip route"` pour voir les routes, puis `vagrant provision <vm>` pour les réappliquer |
 | Le box est introuvable au téléchargement | Demander le dossier `~/.vagrant.d/boxes` à un coéquipier (voir l'étape 2) |
 | Chemin du projet avec espaces ou accents | Déplacer le dépôt dans un chemin simple, par exemple `C:\Users\<nom>\DNS-project` |
+- [DoT / DoH (tâche 5)](dot-doh-certificats/README.md)
