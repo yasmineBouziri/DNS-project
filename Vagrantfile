@@ -100,6 +100,11 @@ Vagrant.configure("2") do |config|
     inline: <<-SHELL
     bash /vagrant/dns/bind9/setup-bind9.sh primary
      SHELL
+    # automatically install and configure DNSSEC on Primary
+    machine.vm.provision "dnssec-primary",
+    type: "shell",
+    run: "once",
+    inline: "bash /vagrant/dnssec/scripts/setup-primary.sh"
   end
 
 #-----Secondary DNS-----
@@ -157,9 +162,15 @@ Vagrant.configure("2") do |config|
         ip route replace 10.10.30.0/24 via 10.10.10.1
         echo "Resolver routes configured"
       SHELL
-      
+
     machine.vm.provision "shell",
       path: "dns/unbound/install-unbound.sh"
+      
+    # automatically install and configure DNSSEC on Resolver
+      machine.vm.provision "dnssec-resolver",
+      type: "shell",
+      run: "once",
+      inline: "bash /vagrant/dnssec/scripts/setup-resolver.sh"
   end
 
 #-----supervision-----
