@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Génère la ZSK et la KSK de lab.test (à lancer sur le PRIMARY, 10.10.10.30).
+# Génère la ZSK et la KSK de lab.test sur le Primary (10.10.20.30).
+# Si des clés existent déjà, elles sont réutilisées (l'ancre de confiance ne change pas).
 # Algorithme 13 = ECDSAP256SHA256 (recommandé, signatures courtes).
 set -euo pipefail
+[[ $EUID -eq 0 ]] || { echo "À lancer avec sudo"; exit 1; }
 ZONE="${ZONE:-lab.test}"
 KEYDIR="${KEYDIR:-/etc/bind/keys}"
 ALG="${ALG:-ECDSAP256SHA256}"
 
-sudo mkdir -p "$KEYDIR"
+mkdir -p "$KEYDIR"
 cd "$KEYDIR"
 if ls K"$ZONE".+*.key >/dev/null 2>&1; then
-    echo "Des clés existent déjà dans $KEYDIR pour $ZONE :" ; ls K"$ZONE".+*
-    echo "Supprimez-les volontairement avant d'en régénérer." ; exit 1
+    echo "[DNSSEC] Clés existantes réutilisées :"; ls K"$ZONE".+*.key
+    exit 0
 fi
 
-ZSK=$(sudo dnssec-keygen -a "$ALG" -n ZONE "$ZONE")          # flags 256
-KSK=$(sudo dnssec-keygen -a "$ALG" -n ZONE -f KSK "$ZONE")   # flags 257
-sudo chown -R bind:bind "$KEYDIR"
-sudo chmod 600 "$KEYDIR"/*.private
-
-echo "ZSK : $KEYDIR/$ZSK"
-echo "KSK : $KEYDIR/$KSK"
-echo "Les fichiers .private ne doivent JAMAIS être commités."
+ZSK=$(dnssec-keygen -q -a "$ALG" -n ZONE "$ZONE")          # flags 256
+KSK=$(dnssec-keygen -q -a "$ALG" -n ZONE -f KSK "$ZONE")   # flags 257
+chown -R bind:bind "$KEYDIR"
+chmod 600 "$KEYDIR"/*.private
+echo "[DNSSEC] ZSK : $KEYDIR/$ZSK"
+echo "[DNSSEC] KSK : $KEYDIR/$KSK"
