@@ -2,6 +2,7 @@
 *.srl
 *.csr
 *.pcap
+agent-ia/.venv/
 agent-ia/alertes/
 agent-ia/journal/
 __pycache__/
