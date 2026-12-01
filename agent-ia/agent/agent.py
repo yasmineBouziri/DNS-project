@@ -19,7 +19,15 @@ INVALID = INBOX / "invalides"
 JOURNAL = BASE / "journal" / "actions.jsonl"
 
 # Machines de l'infra : l'agent ne doit JAMAIS les bloquer
-PROTECTED_IPS = {"10.10.10.20", "10.10.10.30", "10.10.10.31", "10.10.10.50"}
+# Adresses critiques de l'architecture : aucune action coercitive n'est permise
+# (source : README et Vagrantfile de la branche tache1-environnement)
+PROTECTED_IPS = {
+    "10.10.10.20",                              # Resolver
+    "10.10.20.30",                              # Serveur autoritatif primaire
+    "10.10.20.31",                              # Serveur autoritatif secondaire
+    "10.10.30.50",                              # Supervision
+    "10.10.10.1", "10.10.20.1", "10.10.30.1",   # Routeurs
+}
 
 RATE_LIMIT_QPS = 50
 
@@ -134,6 +142,8 @@ def ask_human(alert, action):
 
 # ---------- 4. Application ----------
 def apply_action(action, real):
+    if action.get("target_ip") in PROTECTED_IPS and action["action"] != "notify_only":
+        return "REFUSÉE : IP protégée"
     if action["action"] == "notify_only" or not action["command"]:
         return "notified"
     if not real:
@@ -181,7 +191,7 @@ def process(path, schema, real):
 
     DONE.mkdir(parents=True, exist_ok=True)
     shutil.move(str(path), DONE / path.name)
-    
+
 def main():
     p = argparse.ArgumentParser(description="Agent IA DNS")
     p.add_argument("--once", action="store_true", help="traiter les alertes présentes puis quitter")
