@@ -36,11 +36,22 @@ def log(entry):
 
 
 # ---------- 1. Lecture et validation ----------
-def load_alert(path, schema):
+def read_alerts(path):
+    """Un fichier peut contenir une alerte (objet) ou plusieurs (tableau)."""
     with path.open(encoding="utf-8-sig") as f:
-        alert = json.load(f)
+        data = json.load(f)
+    if isinstance(data, dict):
+        return [data]
+    if isinstance(data, list):
+        return data
+    raise ValueError("le fichier doit contenir un objet ou un tableau d'alertes")
+
+
+def check_alert(alert, schema):
     validate(alert, schema)
-    ipaddress.ip_address(alert["source_ip"])  # lève ValueError si IP invalide
+    # "unknown" = le modèle ML n'a pas identifié la source (cas normal)
+    if alert["source_ip"] != "unknown":
+        ipaddress.ip_address(alert["source_ip"])  # ValueError si IP invalide
     return alert
 
 
@@ -63,6 +74,14 @@ def propose_actions(alert):
     atype = alert["anomaly_type"]
     sev = alert["severity"]
     actions = []
+    if ip == "unknown":
+        return [{
+            "action": "notify_only",
+            "target_ip": "unknown",
+            "command": None,
+            "justification": f"Source non identifiée ({atype}, gravité {sev}) : "
+                             "aucune commande par IP possible, analyse manuelle.",
+        }]
 
     def add(action, why):
         actions.append({
@@ -124,16 +143,7 @@ def apply_action(action, real):
 
 
 # ---------- Boucle principale ----------
-def process(path, schema, real):
-    try:
-        alert = load_alert(path, schema)
-    except (ValidationError, ValueError, json.JSONDecodeError) as e:
-        print(f"[!] {path.name} invalide : {e}")
-        log({"event": "alert_invalid", "file": path.name, "error": str(e)[:200]})
-        INVALID.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(path), INVALID / path.name)
-        return
-
+def handle_alert(alert, real):
     log({"event": "alert_received", "alert_id": alert["alert_id"]})
     for action in propose_actions(alert):
         approved = ask_human(alert, action)
@@ -147,10 +157,31 @@ def process(path, schema, real):
              "action": action["action"], "target_ip": action["target_ip"],
              "approved": approved, "result": result})
 
+
+def process(path, schema, real):
+    try:
+        raw_alerts = read_alerts(path)
+    except (ValueError, json.JSONDecodeError) as e:
+        print(f"[!] {path.name} illisible : {e}")
+        log({"event": "file_invalid", "file": path.name, "error": str(e)[:200]})
+        INVALID.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(path), INVALID / path.name)
+        return
+
+    for item in raw_alerts:
+        try:
+            alert = check_alert(item, schema)
+        except (ValidationError, ValueError, TypeError) as e:
+            aid = item.get("alert_id", "?") if isinstance(item, dict) else "?"
+            print(f"[!] Alerte {aid} invalide (ignorée) : {str(e).splitlines()[0]}")
+            log({"event": "alert_invalid", "file": path.name,
+                 "alert_id": aid, "error": str(e)[:200]})
+            continue  # une alerte mal formée n'arrête pas les autres
+        handle_alert(alert, real)
+
     DONE.mkdir(parents=True, exist_ok=True)
     shutil.move(str(path), DONE / path.name)
-
-
+    
 def main():
     p = argparse.ArgumentParser(description="Agent IA DNS")
     p.add_argument("--once", action="store_true", help="traiter les alertes présentes puis quitter")
