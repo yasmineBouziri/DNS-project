@@ -1,0 +1,54 @@
+# Configuration Prometheus — Supervision DNS (Tâche 6)
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'dns-lab'
+
+scrape_configs:
+  - job_name: 'prometheus'
+    scrape_interval: 5s
+    scrape_timeout: 5s
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          vm: 'supervision'
+          role: 'supervision'
+
+  - job_name: 'node'
+    static_configs:
+      - targets: ['10.10.30.50:9100']
+        labels:
+          vm: 'supervision'
+          role: 'supervision'
+      - targets: ['10.10.10.20:9100']
+        labels:
+          vm: 'resolver'
+          role: 'resolver'
+      - targets: ['10.10.20.30:9100']
+        labels:
+          vm: 'primary'
+          role: 'primary'
+      - targets: ['10.10.20.31:9100']
+        labels:
+          vm: 'secondary'
+          role: 'secondary'
+
+  - job_name: 'bind9'
+    static_configs:
+      - targets: ['10.10.20.30:9119']
+        labels:
+          vm: 'primary'
+          role: 'primary'
+      - targets: ['10.10.20.31:9119']
+        labels:
+          vm: 'secondary'
+          role: 'secondary'
+
+  - job_name: 'unbound'
+    static_configs:
+      - targets: ['10.10.10.20:9167']
+        labels:
+          vm: 'resolver'
+          role: 'resolver'
