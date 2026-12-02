@@ -98,6 +98,8 @@ systemctl daemon-reload
 systemctl enable --now prometheus prometheus-node-exporter grafana-server cron
 systemctl restart prometheus grafana-server
 
+bash /vagrant/monitoring/setup-ntp.sh
+
 echo "[Supervision] Vérification des services..."
 systemctl is-active --quiet prometheus
 systemctl is-active --quiet prometheus-node-exporter

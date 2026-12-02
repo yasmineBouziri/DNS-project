@@ -43,6 +43,8 @@ EOF
 systemctl enable --now prometheus-node-exporter prometheus-bind-exporter
 systemctl restart prometheus-bind-exporter
 
+bash /vagrant/monitoring/setup-ntp.sh
+
 echo "[Monitoring-BIND] Vérification des services..."
 systemctl is-active --quiet named
 systemctl is-active --quiet prometheus-node-exporter

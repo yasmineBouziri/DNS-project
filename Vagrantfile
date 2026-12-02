@@ -67,11 +67,17 @@ Vagrant.configure("2") do |config|
         resolvectl flush-caches
         echo "Client routes configured"
       SHELL
-    # automatically install client tool
+    # automatically install client tools (kdig + HTTP/2 client for DoH scenarios)
     machine.vm.provision "client-tools",
       type: "shell",
       run: "once",
-      inline: "apt-get update -qq && apt-get install -y -qq knot-dnsutils"
+      inline: "DEBIAN_FRONTEND=noninteractive apt-get update -qq && apt-get install -y -qq knot-dnsutils python3-httpx python3-h2"
+
+    # keep client clock synchronized for supervision / ML window matching
+    machine.vm.provision "client-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
 
 #-----Primary DNS-----
@@ -114,6 +120,11 @@ Vagrant.configure("2") do |config|
     machine.vm.provision "monitoring-bind-primary",
       type: "shell",
       path: "monitoring/setup-bind-monitoring.sh"
+
+    machine.vm.provision "primary-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
 
 #-----Secondary DNS-----
@@ -151,6 +162,11 @@ Vagrant.configure("2") do |config|
     machine.vm.provision "monitoring-bind-secondary",
       type: "shell",
       path: "monitoring/setup-bind-monitoring.sh"
+
+    machine.vm.provision "secondary-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
  #-----resolver-----
   config.vm.define "resolver" do |machine|
@@ -193,6 +209,11 @@ Vagrant.configure("2") do |config|
     machine.vm.provision "monitoring-resolver",
       type: "shell",
       path: "monitoring/setup-resolver-monitoring.sh"
+
+    machine.vm.provision "resolver-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
 
 #-----supervision-----
@@ -222,6 +243,11 @@ Vagrant.configure("2") do |config|
     machine.vm.provision "supervision",
       type: "shell",
       path: "monitoring/setup-supervision.sh"
+
+    machine.vm.provision "supervision-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
   
 #-----attacker-----

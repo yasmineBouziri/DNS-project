@@ -5,19 +5,20 @@ Exécute de vraies requêtes DNS (classic, dot ou doh) vers le résolveur du lab
 mesure la taille réelle des réponses DNS (wire-format en octets), la latence
 client et le ratio de domaines uniques par fenêtre alignée de 15s.
 
-Aucune dépendance externe requise (bibliothèque standard Python uniquement).
+Dépendances : bibliothèque standard Python pour classic/dot ;
+python3-httpx et python3-h2 requis pour DoH (HTTP/2 sur Unbound).
 """
 
 import argparse
 from collections import defaultdict
 import csv
 from datetime import datetime, timezone
-import http.client
 import json
 from pathlib import Path
 import random
 import socket
 import ssl
+import string
 import struct
 import time
 import urllib.parse
@@ -26,6 +27,18 @@ import urllib.request
 DEFAULT_TARGET = "10.10.10.20"
 DEFAULT_PROM_URL = "http://10.10.30.50:9090"
 DEFAULT_OUTPUT = "/home/vagrant/dns-supervision/data/client_scenarios.csv"
+
+QTYPE_MAP = {
+    "A": 1,
+    "NS": 2,
+    "CNAME": 5,
+    "SOA": 6,
+    "PTR": 12,
+    "MX": 15,
+    "TXT": 16,
+    "AAAA": 28,
+    "DNSKEY": 48,
+}
 
 
 def measure_clock_offset(prom_url: str) -> tuple[float, float]:
@@ -85,19 +98,201 @@ def build_dns_query(qname: str, qtype: int = 1, dnssec_ok: bool = False, txid: i
     return header + question + opt_rr
 
 
-def parse_dns_response(data: bytes) -> dict:
+def parse_dns_response(data: bytes, expected_txid: int | None = None) -> dict:
     """Extrait rcode, flag AD et taille wire-format d'une réponse DNS."""
     if len(data) < 12:
         raise ValueError(f"Réponse DNS trop courte ({len(data)} octets)")
-    _, flags, _, ancount, _, _ = struct.unpack("!HHHHHH", data[:12])
+    txid, flags, _, ancount, _, _ = struct.unpack("!HHHHHH", data[:12])
+    if expected_txid is not None and txid != expected_txid:
+        raise ValueError(f"TXID inattendu (reçu={txid:#06x}, attendu={expected_txid:#06x})")
     rcode = flags & 0x000F
     ad_flag = bool(flags & 0x0020)
     return {
+        "txid": txid,
         "rcode": rcode,
         "ad_flag": ad_flag,
         "ancount": ancount,
         "size_bytes": len(data),
     }
+
+
+def _build_ssl_context(ca_file: str | None = None) -> ssl.SSLContext:
+    if ca_file:
+        return ssl.create_default_context(cafile=ca_file)
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    return ctx
+
+
+def _recv_exact(sock: socket.socket, nbytes: int) -> bytes:
+    chunks = []
+    remaining = nbytes
+    while remaining > 0:
+        chunk = sock.recv(remaining)
+        if not chunk:
+            raise RuntimeError("Connexion DoT fermée prématurément")
+        chunks.append(chunk)
+        remaining -= len(chunk)
+    return b"".join(chunks)
+
+
+class ClassicSession:
+    """Session UDP réutilisable pour DNS classique (port 53)."""
+
+    def __init__(self, target: str):
+        self.target = target
+
+    def send(self, query: bytes, timeout: float = 3.0) -> bytes:
+        return send_classic(self.target, query, timeout=timeout)
+
+    def close(self) -> None:
+        return None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+
+class DotSession:
+    """Session TLS persistante pour DoT (port 853), évitant un handshake par requête."""
+
+    def __init__(self, target: str, ca_file: str | None = None, tls_hostname: str | None = None):
+        self.target = target
+        self._ctx = _build_ssl_context(ca_file=ca_file)
+        self._server_hostname = tls_hostname or target
+        self._sock: ssl.SSLSocket | None = None
+
+    def _connect(self, timeout: float) -> ssl.SSLSocket:
+        self.close()
+        raw_sock = socket.create_connection((self.target, 853), timeout=timeout)
+        try:
+            raw_sock.settimeout(timeout)
+            self._sock = self._ctx.wrap_socket(raw_sock, server_hostname=self._server_hostname)
+            self._sock.settimeout(timeout)
+            return self._sock
+        except Exception:
+            raw_sock.close()
+            raise
+
+    def send(self, query: bytes, timeout: float = 3.0) -> bytes:
+        framed = struct.pack("!H", len(query)) + query
+        last_exc: Exception | None = None
+        for attempt in range(2):
+            reused = self._sock is not None
+            try:
+                sock = self._sock or self._connect(timeout)
+                sock.settimeout(timeout)
+                sock.sendall(framed)
+                (resp_len,) = struct.unpack("!H", _recv_exact(sock, 2))
+                return _recv_exact(sock, resp_len)
+            except (TimeoutError, socket.timeout):
+                self.close()
+                raise
+            except (BrokenPipeError, ConnectionResetError, EOFError, ssl.SSLEOFError, RuntimeError) as exc:
+                last_exc = exc
+                self.close()
+                if not reused or attempt == 1:
+                    raise
+            except Exception:
+                self.close()
+                raise
+        raise last_exc or RuntimeError("Échec DoT")
+
+    def close(self) -> None:
+        if self._sock is not None:
+            try:
+                self._sock.close()
+            except OSError:
+                pass
+            self._sock = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+
+class DohSession:
+    """Session HTTP/2 persistante pour DoH (port 443, RFC 8484)."""
+
+    def __init__(self, target: str, ca_file: str | None = None, tls_hostname: str | None = None):
+        try:
+            import httpx  # type: ignore
+            import h2  # type: ignore  # noqa: F401
+        except ImportError as exc:
+            raise RuntimeError(
+                "Le transport DoH (HTTP/2 requis par Unbound) nécessite 'httpx' et 'h2' "
+                "(ex. sudo apt-get install -y python3-httpx python3-h2)."
+            ) from exc
+
+        self._httpx = httpx
+        self._ca_file = ca_file
+        self._tls_hostname = tls_hostname
+        self.url = f"https://{target}/dns-query"
+        self._extensions = {"sni_hostname": tls_hostname} if tls_hostname else None
+        self._client = self._new_client()
+
+    def _new_client(self):
+        headers = {
+            "Content-Type": "application/dns-message",
+            "Accept": "application/dns-message",
+        }
+        if self._tls_hostname:
+            headers["Host"] = self._tls_hostname
+        return self._httpx.Client(
+            http2=True,
+            verify=self._ca_file if self._ca_file else False,
+            headers=headers,
+        )
+
+    def send(self, query: bytes, timeout: float = 3.0) -> bytes:
+        for attempt in range(2):
+            try:
+                kwargs = {"content": query, "timeout": timeout}
+                if self._extensions:
+                    kwargs["extensions"] = self._extensions
+                resp = self._client.post(self.url, **kwargs)
+                if resp.status_code != 200:
+                    raise RuntimeError(f"HTTP {resp.status_code} reçu sur DoH /dns-query")
+                return resp.content
+            except (self._httpx.TimeoutException, RuntimeError):
+                raise
+            except self._httpx.HTTPError:
+                if attempt == 1:
+                    raise
+                self.close()
+                self._client = self._new_client()
+        raise RuntimeError("Échec DoH")
+
+    def close(self) -> None:
+        if self._client is not None:
+            self._client.close()
+            self._client = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+
+def create_session(
+    transport: str,
+    target: str,
+    ca_file: str | None = None,
+    tls_hostname: str | None = None,
+):
+    if transport == "classic":
+        return ClassicSession(target)
+    if transport == "dot":
+        return DotSession(target, ca_file=ca_file, tls_hostname=tls_hostname)
+    if transport == "doh":
+        return DohSession(target, ca_file=ca_file, tls_hostname=tls_hostname)
+    raise ValueError(f"Transport inconnu : {transport}")
 
 
 def send_classic(target: str, query: bytes, timeout: float = 3.0) -> bytes:
@@ -108,47 +303,26 @@ def send_classic(target: str, query: bytes, timeout: float = 3.0) -> bytes:
         return resp
 
 
-def send_dot(target: str, query: bytes, timeout: float = 3.0) -> bytes:
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
-    framed = struct.pack("!H", len(query)) + query
-    with socket.create_connection((target, 853), timeout=timeout) as raw_sock:
-        with ctx.wrap_socket(raw_sock, server_hostname=target) as tls_sock:
-            tls_sock.sendall(framed)
-            len_buf = tls_sock.recv(2)
-            if len(len_buf) < 2:
-                raise RuntimeError("Réponse DoT incomplète")
-            (resp_len,) = struct.unpack("!H", len_buf)
-            chunks = []
-            remaining = resp_len
-            while remaining > 0:
-                chunk = tls_sock.recv(remaining)
-                if not chunk:
-                    break
-                chunks.append(chunk)
-                remaining -= len(chunk)
-            return b"".join(chunks)
+def send_dot(
+    target: str,
+    query: bytes,
+    timeout: float = 3.0,
+    ca_file: str | None = None,
+    tls_hostname: str | None = None,
+) -> bytes:
+    with DotSession(target, ca_file=ca_file, tls_hostname=tls_hostname) as session:
+        return session.send(query, timeout=timeout)
 
 
-def send_doh(target: str, query: bytes, timeout: float = 3.0) -> bytes:
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
-    conn = http.client.HTTPSConnection(target, 443, timeout=timeout, context=ctx)
-    try:
-        headers = {
-            "Content-Type": "application/dns-message",
-            "Accept": "application/dns-message",
-        }
-        conn.request("POST", "/dns-query", body=query, headers=headers)
-        resp = conn.getresponse()
-        body = resp.read()
-        if resp.status != 200:
-            raise RuntimeError(f"HTTP {resp.status} reçu sur DoH /dns-query")
-        return body
-    finally:
-        conn.close()
+def send_doh(
+    target: str,
+    query: bytes,
+    timeout: float = 3.0,
+    ca_file: str | None = None,
+    tls_hostname: str | None = None,
+) -> bytes:
+    with DohSession(target, ca_file=ca_file, tls_hostname=tls_hostname) as session:
+        return session.send(query, timeout=timeout)
 
 
 SENDERS = {
@@ -163,13 +337,16 @@ def verify_preconditions(
     transport: str,
     dnssec: int,
     dnssec_mode_verified: bool = False,
+    ca_file: str | None = None,
+    tls_hostname: str | None = None,
 ) -> tuple[bool, str]:
     """Vérifie le transport et distingue le mode DNSSEC activé du résultat de validation."""
-    sender = SENDERS[transport]
-    probe = build_dns_query("www.lab.test", dnssec_ok=bool(dnssec))
+    txid = random.randint(0, 65535)
+    probe = build_dns_query("www.lab.test", dnssec_ok=bool(dnssec), txid=txid)
     try:
-        raw = sender(target, probe, timeout=3.0)
-        parsed = parse_dns_response(raw)
+        with create_session(transport, target, ca_file=ca_file, tls_hostname=tls_hostname) as session:
+            raw = session.send(probe, timeout=3.0)
+        parsed = parse_dns_response(raw, expected_txid=txid)
     except Exception as exc:
         return False, f"Transport '{transport}' indisponible sur {target}: {exc}"
 
@@ -211,6 +388,25 @@ def build_domain_pool(unique_count: int, nxdomain_ratio: float) -> list[str]:
     return pool
 
 
+def resolve_query_domain(base_domain: str, random_subdomain: bool) -> str:
+    """Ajoute éventuellement un sous-domaine aléatoire (ex. test tunneling/flood)."""
+    if not random_subdomain:
+        return base_domain
+    label = "".join(random.choices(string.ascii_lowercase + string.digits, k=12))
+    return f"{label}.{base_domain}"
+
+
+def select_pool_domain(pool: list[str], selection_mode: str, query_index: int) -> str:
+    """Sélectionne le domaine de base dans le pool selon le mode configuré."""
+    if not pool:
+        raise ValueError("Le pool de domaines ne peut pas être vide.")
+    if selection_mode == "round-robin":
+        return pool[query_index % len(pool)]
+    if selection_mode == "random":
+        return random.choice(pool)
+    raise ValueError(f"Mode de sélection invalide : {selection_mode}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Exécution de scénarios DNS instrumentés (Tâche 6)")
     parser.add_argument("--target", default=DEFAULT_TARGET, help="IP du résolveur DNS")
@@ -221,6 +417,28 @@ def main():
     parser.add_argument("--step", type=int, default=15, help="Fenêtre d'agrégation en secondes (alignée Prometheus)")
     parser.add_argument("--unique-pool", type=int, default=6, help="Nombre de domaines distincts dans le pool")
     parser.add_argument("--nxdomain-ratio", type=float, default=0.2, help="Part de domaines NXDOMAIN dans le pool")
+    parser.add_argument("--qtype", default="A", choices=sorted(QTYPE_MAP), help="Type de requête DNS (défaut: A)")
+    parser.add_argument(
+        "--selection-mode",
+        choices=["random", "round-robin"],
+        default="random",
+        help="Mode de sélection des domaines dans le pool (défaut: random)",
+    )
+    parser.add_argument(
+        "--random-subdomain",
+        action="store_true",
+        help="Préfixe un sous-domaine aléatoire à chaque requête",
+    )
+    parser.add_argument(
+        "--ca-file",
+        default=None,
+        help="Chemin optionnel vers ca.crt pour vérifier le certificat serveur en DoT/DoH",
+    )
+    parser.add_argument(
+        "--tls-hostname",
+        default=None,
+        help="Nom TLS attendu pour la vérification du certificat en DoT/DoH (défaut: --target)",
+    )
     parser.add_argument("--scenario-id", default=None, help="Identifiant de scénario (auto si omis)")
     parser.add_argument(
         "--dnssec-mode-verified",
@@ -246,6 +464,8 @@ def main():
         args.transport,
         args.dnssec,
         dnssec_mode_verified=args.dnssec_mode_verified,
+        ca_file=args.ca_file,
+        tls_hostname=args.tls_hostname,
     )
     print(f"[PRECHECK] {msg}")
     if not ok:
@@ -272,7 +492,7 @@ def main():
             raise SystemExit(3)
 
     scenario_id = args.scenario_id or f"{args.transport}_dnssec{args.dnssec}_{int(time.time())}"
-    sender = SENDERS[args.transport]
+    qtype_code = QTYPE_MAP[args.qtype]
     pool = build_domain_pool(args.unique_pool, args.nxdomain_ratio)
 
     # Synchroniser les bornes de fenêtres avec la phase réelle de scrape Prometheus si disponible
@@ -298,57 +518,62 @@ def main():
     interval = 1.0 / max(args.qps, 0.2)
     guard_s = min(0.25, args.step * 0.05)
     records = []
+    query_index = 0
 
-    print(f"Exécution scénario {scenario_id} ({n_windows} fenêtres x {args.step}s @ ~{args.qps} req/s)...")
-    for win_idx in range(n_windows):
-        win_start = start_aligned + win_idx * args.step
-        win_end = win_start + args.step
-        active_start = win_start + guard_s
-        active_end = win_end - guard_s
+    print(f"Exécution scénario {scenario_id} ({n_windows} fenêtres x {args.step}s @ ~{args.qps} req/s, qtype={args.qtype})...")
+    with create_session(args.transport, args.target, ca_file=args.ca_file, tls_hostname=args.tls_hostname) as session:
+        for win_idx in range(n_windows):
+            win_start = start_aligned + win_idx * args.step
+            win_end = win_start + args.step
+            active_start = win_start + guard_s
+            active_end = win_end - guard_s
 
-        wait_active = active_start - time.time()
-        if wait_active > 0:
-            time.sleep(wait_active)
+            wait_active = active_start - time.time()
+            if wait_active > 0:
+                time.sleep(wait_active)
 
-        while time.time() < active_end:
-            t0 = time.perf_counter()
-            domain = random.choice(pool)
-            query = build_dns_query(domain, dnssec_ok=bool(args.dnssec))
-            try:
-                raw_resp = sender(args.target, query, timeout=min(2.0, max(0.2, active_end - time.time())))
-                latency_ms = (time.perf_counter() - t0) * 1000.0
-                parsed = parse_dns_response(raw_resp)
-                records.append(
-                    {
-                        "win_start": win_start,
-                        "win_end": win_end,
-                        "domain": domain,
-                        "latency_ms": latency_ms,
-                        "size_bytes": parsed["size_bytes"],
-                        "rcode": parsed["rcode"],
-                        "ad_flag": parsed["ad_flag"],
-                        "ok": True,
-                    }
-                )
-            except Exception:
-                latency_ms = (time.perf_counter() - t0) * 1000.0
-                records.append(
-                    {
-                        "win_start": win_start,
-                        "win_end": win_end,
-                        "domain": domain,
-                        "latency_ms": latency_ms,
-                        "size_bytes": float("nan"),
-                        "rcode": -1,
-                        "ad_flag": False,
-                        "ok": False,
-                    }
-                )
-            elapsed = time.perf_counter() - t0
-            if elapsed < interval and (time.time() + (interval - elapsed)) < active_end:
-                time.sleep(interval - elapsed)
-            elif elapsed < interval:
-                break
+            while time.time() < active_end:
+                t0 = time.perf_counter()
+                base_domain = select_pool_domain(pool, args.selection_mode, query_index)
+                query_index += 1
+                domain = resolve_query_domain(base_domain, args.random_subdomain)
+                txid = random.randint(0, 65535)
+                query = build_dns_query(domain, qtype=qtype_code, dnssec_ok=bool(args.dnssec), txid=txid)
+                try:
+                    raw_resp = session.send(query, timeout=min(2.0, max(0.2, active_end - time.time())))
+                    latency_ms = (time.perf_counter() - t0) * 1000.0
+                    parsed = parse_dns_response(raw_resp, expected_txid=txid)
+                    records.append(
+                        {
+                            "win_start": win_start,
+                            "win_end": win_end,
+                            "domain": domain,
+                            "latency_ms": latency_ms,
+                            "size_bytes": parsed["size_bytes"],
+                            "rcode": parsed["rcode"],
+                            "ad_flag": parsed["ad_flag"],
+                            "ok": True,
+                        }
+                    )
+                except Exception:
+                    latency_ms = (time.perf_counter() - t0) * 1000.0
+                    records.append(
+                        {
+                            "win_start": win_start,
+                            "win_end": win_end,
+                            "domain": domain,
+                            "latency_ms": latency_ms,
+                            "size_bytes": float("nan"),
+                            "rcode": -1,
+                            "ad_flag": False,
+                            "ok": False,
+                        }
+                    )
+                elapsed = time.perf_counter() - t0
+                if elapsed < interval and (time.time() + (interval - elapsed)) < active_end:
+                    time.sleep(interval - elapsed)
+                elif elapsed < interval:
+                    break
 
     if not records:
         raise RuntimeError("Aucune requête exécutée.")
@@ -363,8 +588,7 @@ def main():
         total_q = len(grp)
         uniq_q = len({r["domain"] for r in grp})
         valid_sizes = [r["size_bytes"] for r in grp if r["ok"]]
-        if not valid_sizes:
-            continue
+        avg_response_size = round(sum(valid_sizes) / len(valid_sizes), 3) if valid_sizes else ""
         mean_lat = sum(r["latency_ms"] for r in grp) / total_q
         ad_count = sum(1 for r in grp if r["ad_flag"])
         servfail_count = sum(1 for r in grp if r["rcode"] == 2)
@@ -400,7 +624,7 @@ def main():
                 "total_queries": int(total_q),
                 "unique_domains": int(uniq_q),
                 "unique_domain_ratio": round(uniq_q / total_q, 6),
-                "avg_response_size": round(sum(valid_sizes) / len(valid_sizes), 3),
+                "avg_response_size": avg_response_size,
                 "client_avg_latency_ms": round(mean_lat, 3),
                 "client_query_rate": round(total_q / win_seconds, 4),
                 "client_noerror_count": sum(1 for r in grp if r["rcode"] == 0),

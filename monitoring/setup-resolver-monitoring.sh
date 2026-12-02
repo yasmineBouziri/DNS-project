@@ -54,6 +54,8 @@ systemctl daemon-reload
 systemctl enable --now prometheus-node-exporter unbound-exporter
 systemctl restart unbound-exporter
 
+bash /vagrant/monitoring/setup-ntp.sh
+
 echo "[Monitoring-Resolver] Vérification des services..."
 systemctl is-active --quiet unbound
 systemctl is-active --quiet prometheus-node-exporter

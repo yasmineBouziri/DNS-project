@@ -45,10 +45,15 @@ TASK7_COLUMNS = [
 VALID_TRANSPORTS = {"classic", "dot", "doh"}
 
 
-def validate_row_reasons(row: pd.Series) -> list[str]:
+def validate_row_reasons(
+    row: pd.Series,
+    allow_missing_response_size: bool = False,
+) -> list[str]:
     """Retourne la liste des raisons de rejet d'une ligne vis-à-vis du schéma Tâche 7."""
     reasons = []
     for col in TASK7_COLUMNS:
+        if col == "avg_response_size" and allow_missing_response_size:
+            continue
         if pd.isna(row[col]):
             reasons.append(f"missing:{col}")
 
@@ -78,10 +83,10 @@ def validate_row_reasons(row: pd.Series) -> list[str]:
 def _parse_client_windows(scen: pd.DataFrame, step: int) -> pd.DataFrame:
     """Extrait les bornes [c_start, c_end] réelles de chaque fenêtre client."""
     df = scen.copy()
-    df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True, errors="coerce")
+    df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True, format="ISO8601", errors="coerce")
     if "window_start" in df.columns and "window_end" in df.columns:
-        df["c_start"] = pd.to_datetime(df["window_start"], utc=True, errors="coerce")
-        df["c_end"] = pd.to_datetime(df["window_end"], utc=True, errors="coerce")
+        df["c_start"] = pd.to_datetime(df["window_start"], utc=True, format="ISO8601", errors="coerce")
+        df["c_end"] = pd.to_datetime(df["window_end"], utc=True, format="ISO8601", errors="coerce")
         df["legacy_bounds"] = False
     else:
         # Compatibilité diagnostic pour les anciens CSV client sans window_start/window_end
@@ -95,8 +100,8 @@ def _prepare_supervision_windows(work: pd.DataFrame) -> pd.DataFrame:
     """Extrait les bornes [p_start, p_end] réelles des scrapes Prometheus."""
     sup = work.copy()
     if "prom_window_start" in sup.columns and "prom_window_end" in sup.columns:
-        sup["p_start"] = pd.to_datetime(sup["prom_window_start"], utc=True, errors="coerce")
-        sup["p_end"] = pd.to_datetime(sup["prom_window_end"], utc=True, errors="coerce")
+        sup["p_start"] = pd.to_datetime(sup["prom_window_start"], utc=True, format="ISO8601", errors="coerce")
+        sup["p_end"] = pd.to_datetime(sup["prom_window_end"], utc=True, format="ISO8601", errors="coerce")
     else:
         sup["p_start"] = pd.NaT
         sup["p_end"] = pd.NaT
@@ -110,13 +115,14 @@ def build_ml_dataset(
     dnssec: int | None = None,
     step: int = 15,
     max_offset_seconds: float = 1.5,
+    allow_missing_response_size: bool = False,
     trace_out: list[dict] | None = None,
 ) -> tuple[pd.DataFrame, list[dict]]:
     """Construit le DataFrame Tâche 7 en vérifiant les bornes réelles des fenêtres."""
     work = sup_df.copy()
     if "unbound_query_rate_per_sec" not in work.columns or "prom_window_start" not in work.columns:
         work = prepare_dataset(work, step=step)
-    work["timestamp"] = pd.to_datetime(work["timestamp"], utc=True, errors="coerce")
+    work["timestamp"] = pd.to_datetime(work["timestamp"], utc=True, format="ISO8601", errors="coerce")
 
     rejected = []
 
@@ -196,17 +202,45 @@ def build_ml_dataset(
                     }
                 )
 
+            q_rate = p_row.get("unbound_query_rate_per_sec", float("nan"))
+            err_rate = p_row.get("unbound_error_percent", float("nan"))
+            sf_rate = p_row.get("unbound_servfail_percent", float("nan"))
+            nx_rate = p_row.get("unbound_nxdomain_percent", float("nan"))
+
+            # Si aucune requête n'a atteint Unbound (coupure réseau/résolveur, query_rate == 0)
+            # mais que le client a enregistré des échecs, préserver la fenêtre de panne réelle.
+            c_total = c_row.get("total_queries")
+            c_err = c_row.get("client_error_count")
+            c_sf = c_row.get("client_servfail_count")
+            if (
+                allow_missing_response_size
+                and not pd.isna(q_rate)
+                and float(q_rate) == 0.0
+                and not pd.isna(c_total)
+                and float(c_total) > 0
+            ):
+                err_cnt = 0.0 if pd.isna(c_err) else float(c_err)
+                sf_cnt = 0.0 if pd.isna(c_sf) else float(c_sf)
+                if pd.isna(err_rate):
+                    err_rate = min(100.0, ((err_cnt + sf_cnt) / float(c_total)) * 100.0)
+                if pd.isna(sf_rate):
+                    sf_rate = min(100.0, (sf_cnt / float(c_total)) * 100.0)
+                if pd.isna(nx_rate):
+                    c_nx = c_row.get("client_nxdomain_count")
+                    nx_cnt = 0.0 if pd.isna(c_nx) else float(c_nx)
+                    nx_rate = min(100.0, (nx_cnt / float(c_total)) * 100.0)
+
             matched_rows.append(
                 {
                     "timestamp": c_end,
                     "transport": c_row.get("transport"),
                     "dnssec": c_row.get("dnssec"),
-                    "query_rate": p_row.get("unbound_query_rate_per_sec", float("nan")),
+                    "query_rate": q_rate,
                     # Utiliser exclusivement la latence moyenne par fenêtre mesurée côté client (ms)
                     "avg_latency": c_row.get("client_avg_latency_ms", float("nan")),
-                    "error_rate": p_row.get("unbound_error_percent", float("nan")),
-                    "servfail_rate": p_row.get("unbound_servfail_percent", float("nan")),
-                    "nxdomain_rate": p_row.get("unbound_nxdomain_percent", float("nan")),
+                    "error_rate": err_rate,
+                    "servfail_rate": sf_rate,
+                    "nxdomain_rate": nx_rate,
                     "avg_response_size": c_row.get("avg_response_size", float("nan")),
                     "unique_domain_ratio": c_row.get("unique_domain_ratio", float("nan")),
                     "cpu_usage": p_row.get("resolver_cpu_usage_percent", float("nan")),
@@ -238,7 +272,10 @@ def build_ml_dataset(
 
     valid_indices = []
     for idx, row in out.iterrows():
-        reasons = validate_row_reasons(row)
+        reasons = validate_row_reasons(
+            row,
+            allow_missing_response_size=allow_missing_response_size,
+        )
         if reasons:
             rejected.append(
                 {
@@ -287,6 +324,11 @@ def main():
     )
     parser.add_argument("--transport", choices=["classic", "dot", "doh"], default=None)
     parser.add_argument("--dnssec", type=int, choices=[0, 1], default=None)
+    parser.add_argument(
+        "--allow-missing-response-size",
+        action="store_true",
+        help="Conserve les fenêtres de panne totale où aucune réponse n'a été reçue (avg_response_size vide)",
+    )
     args = parser.parse_args()
 
     sup_df = pd.read_csv(args.supervision_csv)
@@ -299,6 +341,7 @@ def main():
         transport=args.transport,
         dnssec=args.dnssec,
         max_offset_seconds=args.max_offset,
+        allow_missing_response_size=args.allow_missing_response_size,
         trace_out=trace_out,
     )
 

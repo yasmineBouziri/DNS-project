@@ -140,7 +140,7 @@ def get_metric(prom_url: str, name: str, query: str, start: int, end: int, step:
 def prepare_dataset(raw_df: pd.DataFrame, step: int) -> pd.DataFrame:
     """Prépare le dataset sans supprimer les lignes partielles ni traverser les coupures."""
     df = raw_df.copy()
-    df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True)
+    df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True, format="ISO8601")
     df = df.sort_values("timestamp").reset_index(drop=True)
 
     # Traçabilité des intervalles de grille et des bornes réelles de scrape Prometheus
@@ -286,7 +286,7 @@ def main():
     # - Les nouveaux timestamps conservent leurs NaN si la métrique est absente (aucune propagation).
     if raw_file.exists():
         old_df = pd.read_csv(raw_file)
-        old_df["timestamp"] = pd.to_datetime(old_df["timestamp"], utc=True)
+        old_df["timestamp"] = pd.to_datetime(old_df["timestamp"], utc=True, format="ISO8601")
         old_df = old_df.drop_duplicates(subset=["timestamp"], keep="last").set_index("timestamp")
         combined_raw = new_df.combine_first(old_df)
     else:
