@@ -67,6 +67,11 @@ Vagrant.configure("2") do |config|
         resolvectl flush-caches
         echo "Client routes configured"
       SHELL
+    # automatically install client tool
+    machine.vm.provision "client-tools",
+      type: "shell",
+      run: "once",
+      inline: "apt-get update -qq && apt-get install -y -qq knot-dnsutils"
   end
 
 #-----Primary DNS-----
@@ -165,13 +170,18 @@ Vagrant.configure("2") do |config|
 
     machine.vm.provision "shell",
       path: "dns/unbound/install-unbound.sh"
-      
+
     # automatically install and configure DNSSEC on Resolver
       machine.vm.provision "dnssec-resolver",
       type: "shell",
-      run: "once",
+      run: "once",  
       inline: "bash /vagrant/dnssec/scripts/setup-resolver.sh"
-  end
+    # automatically install and configure DoH on Resolver  
+      machine.vm.provision "dot-doh-resolver",
+      type: "shell",
+      run: "once",
+      inline: "bash /vagrant/dot-doh-certificats/install-dot-doh.sh"
+    end
 
 #-----supervision-----
   config.vm.define "supervision" do |machine|

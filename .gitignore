@@ -9,3 +9,5 @@
 
 # DNSSEC : fichiers générés sur les VM (ancre de confiance, zone signée)
 dnssec/generated/
+dot-doh-certificats/pki/ca.crt
+dot-doh-certificats/pki/dns.crt
