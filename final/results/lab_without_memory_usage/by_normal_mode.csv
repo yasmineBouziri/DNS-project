@@ -1,0 +1,11 @@
+mode,phase,windows,flagged,flagged_rate
+classic_d0,after,56.0,24.0,0.4286
+classic_d0,before,172.0,33.0,0.1919
+classic_d0,normal_run,360.0,67.0,0.1861
+classic_d1,normal_run,32.0,0.0,0.0
+doh_d0,normal_run,32.0,1.0,0.0312
+doh_d1,after,27.0,1.0,0.037
+doh_d1,before,86.0,3.0,0.0349
+doh_d1,normal_run,32.0,4.0,0.125
+dot_d0,normal_run,32.0,0.0,0.0
+dot_d1,normal_run,32.0,0.0,0.0

@@ -24,4 +24,25 @@ python src/visualize.py
 | 98.9% (617 of 624) | 98.1% | 0.985 | 2.0% (12 of 600) |
 
 All data is synthetic. A simple range rule performs almost as well (98.2% recall,
-2.2% false positives), and performance on real DNS traffic is unknown.
+2.2% false positives). On real lab traffic, the synthetic model flags 100% of
+normal windows, so a separate lab model was trained (below).
+
+## Lab model (real lab data)
+
+The same method was retrained on real data from the Vagrant lab, without
+`memory_usage`. The collected data comes from the `lab-data` worktree.
+
+```bash
+python src/prepare_lab_data.py
+python src/train_lab_model.py --without memory_usage
+python src/detect.py --model models/lab/dns_detector_lab_without_memory_usage.joblib --input data/lab/lab_test.csv --out-dir results/lab_alerts
+python src/evaluate_lab_alerts.py
+```
+
+| Recall | Precision | False-alarm rate | Failure runs detected | Alerts valid against the Task 8 schema |
+|---:|---:|---:|---:|---:|
+| 92.4% | 66.7% | 15.4% | 21 of 21 | 400 of 400 |
+
+Only classic DNS with DNSSEC off is fully validated; DoH with DNSSEC on is
+preliminary and the other modes are exploratory. Details, results and
+limitations: [../docs/tache7/lab_adaptation.md](../docs/tache7/lab_adaptation.md).

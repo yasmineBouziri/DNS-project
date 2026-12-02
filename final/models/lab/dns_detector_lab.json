@@ -1,0 +1,117 @@
+{
+  "model": "LocalOutlierFactor (lab data)",
+  "model_params": {
+    "n_neighbors": 35,
+    "metric": "manhattan",
+    "novelty": true
+  },
+  "features": [
+    "transport",
+    "dnssec",
+    "query_rate",
+    "avg_latency",
+    "error_rate",
+    "servfail_rate",
+    "nxdomain_rate",
+    "avg_response_size",
+    "unique_domain_ratio",
+    "cpu_usage",
+    "memory_usage"
+  ],
+  "threshold": 4.944042093457045,
+  "threshold_quantile": 0.975,
+  "training_rows": 1200,
+  "calibration_rows": 460,
+  "training_modes": [
+    "classic_d0",
+    "classic_d1",
+    "doh_d0",
+    "doh_d1",
+    "dot_d0",
+    "dot_d1"
+  ],
+  "training_rows_by_mode": {
+    "classic_d0": 720,
+    "classic_d1": 96,
+    "doh_d0": 96,
+    "doh_d1": 96,
+    "dot_d0": 96,
+    "dot_d1": 96
+  },
+  "sklearn_version": "1.9.1",
+  "data": "real lab windows (Vagrant lab, Tasks 2/4/5/6), split by run and time",
+  "naming_baseline": {
+    "classic_d0": {
+      "p99": {
+        "query_rate": 17.9329,
+        "avg_latency": 3.2445,
+        "error_rate": 0.0,
+        "servfail_rate": 0.0,
+        "nxdomain_rate": 28.4762,
+        "avg_response_size": 61.2292,
+        "unique_domain_ratio": 0.8246,
+        "cpu_usage": 26.75
+      }
+    },
+    "classic_d1": {
+      "p99": {
+        "query_rate": 17.73,
+        "avg_latency": 3.6433,
+        "error_rate": 0.0,
+        "servfail_rate": 0.0,
+        "nxdomain_rate": 17.3481,
+        "avg_response_size": 219.889,
+        "unique_domain_ratio": 0.8655,
+        "cpu_usage": 28.8685
+      }
+    },
+    "doh_d0": {
+      "p99": {
+        "query_rate": 10.9512,
+        "avg_latency": 11.4984,
+        "error_rate": 0.0,
+        "servfail_rate": 0.0,
+        "nxdomain_rate": 28.1579,
+        "avg_response_size": 60.8278,
+        "unique_domain_ratio": 0.6842,
+        "cpu_usage": 27.9843
+      }
+    },
+    "doh_d1": {
+      "p99": {
+        "query_rate": 18.3493,
+        "avg_latency": 11.3235,
+        "error_rate": 0.0,
+        "servfail_rate": 0.0,
+        "nxdomain_rate": 12.8448,
+        "avg_response_size": 212.4384,
+        "unique_domain_ratio": 0.4565,
+        "cpu_usage": 28.7029
+      }
+    },
+    "dot_d0": {
+      "p99": {
+        "query_rate": 18.5674,
+        "avg_latency": 3.7493,
+        "error_rate": 0.0,
+        "servfail_rate": 0.0,
+        "nxdomain_rate": 23.8601,
+        "avg_response_size": 57.9425,
+        "unique_domain_ratio": 0.664,
+        "cpu_usage": 29.7613
+      }
+    },
+    "dot_d1": {
+      "p99": {
+        "query_rate": 7.4011,
+        "avg_latency": 3.981,
+        "error_rate": 0.0,
+        "servfail_rate": 0.0,
+        "nxdomain_rate": 31.1494,
+        "avg_response_size": 271.9694,
+        "unique_domain_ratio": 1.0,
+        "cpu_usage": 43.2447
+      }
+    }
+  }
+}

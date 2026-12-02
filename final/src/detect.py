@@ -7,6 +7,16 @@ Run from project root:
 
 For another dataset:
     python src/detect.py --input data/real_dns_data.csv
+
+Lab model (real lab data), written to its own folder:
+    python src/detect.py --model models/lab/dns_detector_lab_without_memory_usage.joblib
+        --input data/lab/lab_test.csv --out-dir results/lab_alerts
+
+The model alone decides whether an alert is raised. The rules below only NAME
+and rank it. The synthetic model uses the fixed THRESHOLDS (synthetic scale).
+A lab model carries "naming_baseline": the 99th percentile of each metric per
+transport x DNSSEC mode, computed on its TRAINING data only, because the lab
+scale is very different (e.g. normal lab latency ~2-13 ms vs 250 ms here).
 """
 
 import argparse
@@ -46,14 +56,16 @@ THRESHOLDS = {
 }
 
 
-def load_data(input_path):
+def load_data(input_path, allow_missing=()):
     if not input_path.exists():
         raise FileNotFoundError(f"Dataset not found: {input_path}")
 
     data = pd.read_csv(input_path)
 
     # Rejects missing columns, empty values and out-of-range metrics.
-    valid, errors = validate_data(data)
+    # Columns in allow_missing may be empty (the model imputes them); they are
+    # filled with 0 only for this check, the data itself is left empty.
+    valid, errors = validate_data(data.fillna({col: 0 for col in allow_missing}))
 
     if not valid:
         raise ValueError(f"Invalid input: {errors}")
@@ -156,18 +168,81 @@ def map_anomaly_type(anomaly_type, row):
     return "unknown"
 
 
-def create_alert(row, alert_number):
-    anomaly_type, explanation = classify_anomaly(row)
-    task8_type = map_anomaly_type(anomaly_type, row)
+def lab_high(row, baseline):
+    """Which metrics are above the normal training range (p99) of this row's mode."""
+    p99 = baseline[f"{row['transport']}_d{int(row['dnssec'])}"]["p99"]
+    return {f: row[f] > limit for f, limit in p99.items()}, p99
 
-    severity = get_severity(row)
 
-    if (
-        row["query_rate"] >= THRESHOLDS["query_rate"] * 3
-        or row["cpu_usage"] >= 99
-        or row["memory_usage"] >= 99
-    ):
-        severity = "critical"
+def classify_lab(row, baseline):
+    """Same rule order as classify_anomaly, with 'high' = above the lab training p99."""
+    high, _ = lab_high(row, baseline)
+
+    if high["unique_domain_ratio"] and high["avg_response_size"]:
+        return "tunneling_suspected", "Unique-domain ratio and response size above normal range."
+    if high["query_rate"] and (high["nxdomain_rate"] or high["error_rate"]):
+        return "dns_flood_suspected", "Query rate above normal range with NXDOMAIN or errors."
+    if row["dnssec"] == 1 and high["servfail_rate"] and not high["avg_latency"]:
+        return "dnssec_failure_suspected", "SERVFAIL above normal range while DNSSEC is enabled."
+    if high["servfail_rate"] and high["avg_latency"]:
+        return "authoritative_or_upstream_failure_suspected", "SERVFAIL and latency above normal range."
+    if high["cpu_usage"]:
+        return "resource_overload", "CPU usage above normal range."
+    if high["avg_latency"]:
+        return "high_latency", "Latency above normal range."
+    if high["query_rate"]:
+        return "traffic_spike", "Query rate above normal range."
+    if high["error_rate"] or high["servfail_rate"]:
+        return "high_failure", "Failure rates above normal range."
+    if high["nxdomain_rate"]:
+        return "nxdomain_burst", "NXDOMAIN rate above normal range."
+    return "unclassified_anomaly", "Unusual combination; no single metric above its normal range."
+
+
+def lab_severity(row, baseline):
+    """Fixed bands, chosen before looking at results: how many times the normal p99
+    the worst metric reaches, or the error/SERVFAIL percentage (normal p99 is 0).
+    Empty metrics (no response size when nothing was answered) are skipped."""
+    _, p99 = lab_high(row, baseline)
+    ratio = max((row[f] / p99[f] for f in
+                 ["query_rate", "avg_latency", "nxdomain_rate", "avg_response_size", "cpu_usage"]
+                 if p99[f] > 0 and pd.notna(row[f])), default=0)
+    failures = max(row["error_rate"], row["servfail_rate"])
+    if ratio >= 10 or failures >= 50:
+        return "critical"
+    if ratio >= 3 or failures >= 20:
+        return "high"
+    if ratio >= 1.5 or failures >= 5:
+        return "medium"
+    return "low"
+
+
+def lab_task8_type(anomaly_type, row, baseline):
+    if anomaly_type == "dns_flood_suspected":
+        return "flood"
+    if anomaly_type == "tunneling_suspected":
+        return "tunneling"
+    if lab_high(row, baseline)[0]["nxdomain_rate"]:
+        return "nxdomain_burst"
+    return "unknown"
+
+
+def create_alert(row, alert_number, baseline=None):
+    if baseline is not None:
+        anomaly_type, explanation = classify_lab(row, baseline)
+        task8_type = lab_task8_type(anomaly_type, row, baseline)
+        severity = lab_severity(row, baseline)
+    else:
+        anomaly_type, explanation = classify_anomaly(row)
+        task8_type = map_anomaly_type(anomaly_type, row)
+        severity = get_severity(row)
+
+        if (
+            row["query_rate"] >= THRESHOLDS["query_rate"] * 3
+            or row["cpu_usage"] >= 99
+            or row["memory_usage"] >= 99
+        ):
+            severity = "critical"
 
     timestamp = pd.to_datetime(row["timestamp"], utc=True).strftime(
         "%Y-%m-%dT%H:%M:%SZ"
@@ -191,7 +266,7 @@ def create_alert(row, alert_number):
     if pd.isna(source_ip):
         source_ip = "unknown"
 
-    return {
+    return anomaly_type, {
         "alert_id": f"ALR-{timestamp[:10].replace('-', '')}-{alert_number:04d}",
         "timestamp": timestamp,
         "anomaly_type": task8_type,
@@ -207,19 +282,28 @@ def create_alert(row, alert_number):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
+    parser.add_argument("--model", type=Path, default=MODEL_PATH)
+    parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
     args = parser.parse_args()
+    detections_path = args.out_dir / DETECTIONS_PATH.name
+    alerts_path = args.out_dir / ALERTS_PATH.name
 
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError("Model not found. Run train_model.py first.")
-
-    print("Loading dataset...")
-    data = load_data(args.input)
+    if not args.model.exists():
+        raise FileNotFoundError(f"Model not found: {args.model}")
 
     print("Loading calibrated model...")
-    artifact = joblib.load(MODEL_PATH)
+    artifact = joblib.load(args.model)
 
     model = artifact["pipeline"]
     threshold = artifact["threshold"]
+    baseline = artifact.get("naming_baseline")  # lab models only
+
+    # A window where no query got an answer has no response size. Lab models
+    # impute it (median of training data); the synthetic model has no imputer.
+    allow_missing = ("avg_response_size",) if baseline is not None else ()
+
+    print("Loading dataset...")
+    data = load_data(args.input, allow_missing)
 
     if artifact["sklearn_version"] != sklearn.__version__:
         print("Warning: scikit-learn version differs from training. Retrain the model.")
@@ -248,17 +332,18 @@ def main():
         results[results["anomaly_detected"]].iterrows(),
         start=1,
     ):
-        alert = create_alert(row, alert_number)
+        detail, alert = create_alert(row, alert_number, baseline)
         alerts.append(alert)
 
         results.loc[index, "anomaly_type"] = alert["anomaly_type"]
+        results.loc[index, "anomaly_detail"] = detail
         results.loc[index, "severity"] = alert["severity"]
 
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    results.to_csv(DETECTIONS_PATH, index=False)
+    results.to_csv(detections_path, index=False)
 
-    with open(ALERTS_PATH, "w", encoding="utf-8") as file:
+    with open(alerts_path, "w", encoding="utf-8") as file:
         json.dump(alerts, file, indent=4, ensure_ascii=False)
 
     total = len(results)
@@ -270,8 +355,8 @@ def main():
     print(f"Anomalies detected: {detected}")
     print(f"Normal observations: {total - detected}")
     print(f"Calibrated threshold: {threshold:.6f}")
-    print(f"\nDetection results: {DETECTIONS_PATH}")
-    print(f"JSON alerts: {ALERTS_PATH}")
+    print(f"\nDetection results: {detections_path}")
+    print(f"JSON alerts: {alerts_path}")
 
     if alerts:
         print("\nExample alert:")

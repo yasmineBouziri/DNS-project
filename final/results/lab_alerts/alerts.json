@@ -1,0 +1,5602 @@
+[
+    {
+        "alert_id": "ALR-20261201-0001",
+        "timestamp": "2026-12-01T14:09:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6343,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.666666666666668,
+            "nxdomain_rate": 4.90566037735849
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0002",
+        "timestamp": "2026-12-01T14:09:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.623,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.933333333333334,
+            "nxdomain_rate": 3.7174721189591073
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0003",
+        "timestamp": "2026-12-01T14:09:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6511,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 15.4,
+            "nxdomain_rate": 5.194805194805195
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0004",
+        "timestamp": "2026-12-01T14:10:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5657,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.266666666666666,
+            "nxdomain_rate": 4.247104247104247
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0005",
+        "timestamp": "2026-12-01T14:10:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7237,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.133333333333333,
+            "nxdomain_rate": 3.501945525291829
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0006",
+        "timestamp": "2026-12-01T14:10:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.826,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.99640064308674,
+            "nxdomain_rate": 3.7037037037037033
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0007",
+        "timestamp": "2026-12-01T14:10:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6748,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.52749061211075,
+            "nxdomain_rate": 3.041825095057034
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0008",
+        "timestamp": "2026-12-01T14:11:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6501,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.342049371902657,
+            "nxdomain_rate": 4.8979591836734695
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0009",
+        "timestamp": "2026-12-01T14:11:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5728,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 18.0,
+            "nxdomain_rate": 4.444444444444445
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0010",
+        "timestamp": "2026-12-01T14:11:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5389,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 18.19029819718041,
+            "nxdomain_rate": 5.494505494505495
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0011",
+        "timestamp": "2026-12-01T14:11:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.545,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 18.209712157262963,
+            "nxdomain_rate": 4.395604395604395
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0012",
+        "timestamp": "2026-12-01T14:12:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5826,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 18.209712157262963,
+            "nxdomain_rate": 3.296703296703297
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0013",
+        "timestamp": "2026-12-01T14:12:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.549,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.92377368147081,
+            "nxdomain_rate": 4.4609665427509295
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0014",
+        "timestamp": "2026-12-01T14:12:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.659,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.373360772688873,
+            "nxdomain_rate": 5.747126436781609
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0015",
+        "timestamp": "2026-12-01T14:13:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6976,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.767987531949764,
+            "nxdomain_rate": 4.382470119521912
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0016",
+        "timestamp": "2026-12-01T14:13:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5079,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.733333333333334,
+            "nxdomain_rate": 4.887218045112782
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0017",
+        "timestamp": "2026-12-01T14:13:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5397,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 18.066666666666663,
+            "nxdomain_rate": 4.059040590405904
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0018",
+        "timestamp": "2026-12-01T14:13:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.533,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.466666666666665,
+            "nxdomain_rate": 5.725190839694657
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0019",
+        "timestamp": "2026-12-01T14:14:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5181,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.54854229461,
+            "nxdomain_rate": 3.802281368821293
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0020",
+        "timestamp": "2026-12-01T14:14:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5671,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 18.12849906691549,
+            "nxdomain_rate": 3.6764705882352935
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0021",
+        "timestamp": "2026-12-01T14:15:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5717,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.878585876481587,
+            "nxdomain_rate": 5.223880597014926
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0022",
+        "timestamp": "2026-12-01T14:15:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7134,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.466666666666665,
+            "nxdomain_rate": 2.8340080971659924
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0023",
+        "timestamp": "2026-12-01T14:15:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6327,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.197706825669478,
+            "nxdomain_rate": 5.426356589147288
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0024",
+        "timestamp": "2026-12-01T14:15:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6665,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.802373801753824,
+            "nxdomain_rate": 4.119850187265918
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0025",
+        "timestamp": "2026-12-01T14:16:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6617,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.8543064823544,
+            "nxdomain_rate": 4.743083003952569
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0026",
+        "timestamp": "2026-12-01T14:16:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5794,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 18.114012029647515,
+            "nxdomain_rate": 3.308823529411764
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0027",
+        "timestamp": "2026-12-01T14:16:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5236,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 18.28739229991369,
+            "nxdomain_rate": 5.474452554744526
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0028",
+        "timestamp": "2026-12-01T14:17:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5452,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.266666666666666,
+            "nxdomain_rate": 4.633204633204634
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0029",
+        "timestamp": "2026-12-01T14:17:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5229,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 18.08113188075592,
+            "nxdomain_rate": 4.797047970479705
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0030",
+        "timestamp": "2026-12-01T14:18:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5081,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.311584553928096,
+            "nxdomain_rate": 5.714285714285714
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0031",
+        "timestamp": "2026-12-01T14:18:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5536,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.85393287283352,
+            "nxdomain_rate": 5.158730158730159
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0032",
+        "timestamp": "2026-12-01T14:18:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5786,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.050752485513765,
+            "nxdomain_rate": 3.90625
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0033",
+        "timestamp": "2026-12-01T14:19:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6204,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.066666666666666,
+            "nxdomain_rate": 4.979253112033195
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0034",
+        "timestamp": "2026-12-01T14:19:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5686,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.266666666666666,
+            "nxdomain_rate": 2.316602316602317
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0035",
+        "timestamp": "2026-12-01T14:19:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5332,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.066666666666666,
+            "nxdomain_rate": 3.125
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0036",
+        "timestamp": "2026-12-01T14:20:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6285,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 15.975504158794363,
+            "nxdomain_rate": 4.166666666666666
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0037",
+        "timestamp": "2026-12-01T14:21:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5873,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.00640269766704,
+            "nxdomain_rate": 5.416666666666666
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0038",
+        "timestamp": "2026-12-01T14:21:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5018,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.12990727878997,
+            "nxdomain_rate": 4.6692607003891045
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0039",
+        "timestamp": "2026-12-01T14:21:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5225,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.993202573961753,
+            "nxdomain_rate": 3.92156862745098
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0040",
+        "timestamp": "2026-12-01T14:22:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6437,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.0688093116954,
+            "nxdomain_rate": 2.489626556016597
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0041",
+        "timestamp": "2026-12-01T14:22:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5711,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 17.066666666666666,
+            "nxdomain_rate": 3.125
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0042",
+        "timestamp": "2026-12-01T14:22:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6454,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.866666666666667,
+            "nxdomain_rate": 1.9762845849802368
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0043",
+        "timestamp": "2026-12-01T14:22:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7523,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.133333333333333,
+            "nxdomain_rate": 6.6115702479338845
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0044",
+        "timestamp": "2026-12-01T14:23:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7423,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 15.933333333333334,
+            "nxdomain_rate": 6.694560669456067
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0045",
+        "timestamp": "2026-12-01T14:23:21Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6274,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.440361807192982,
+            "nxdomain_rate": 6.882591093117409
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0046",
+        "timestamp": "2026-12-01T14:23:36Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7986,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.824676335529347,
+            "nxdomain_rate": 3.571428571428571
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0047",
+        "timestamp": "2026-12-01T14:23:51Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.786,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.935591556724614,
+            "nxdomain_rate": 5.118110236220471
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0048",
+        "timestamp": "2026-12-01T14:24:06Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5919,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 16.0260671597728,
+            "nxdomain_rate": 4.149377593360996
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0049",
+        "timestamp": "2026-12-01T22:27:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.505,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.866208831523759,
+            "nxdomain_rate": 19.41747572815534
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0050",
+        "timestamp": "2026-12-01T22:28:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.527,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.2019203891910095,
+            "nxdomain_rate": 27.77777777777777
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0051",
+        "timestamp": "2026-12-01T22:32:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5037,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.201440318789904,
+            "nxdomain_rate": 16.666666666666664
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0052",
+        "timestamp": "2026-12-01T22:33:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.508,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.266182285516677,
+            "nxdomain_rate": 22.01834862385321
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0053",
+        "timestamp": "2026-12-01T22:39:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5493,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.401480201301314,
+            "nxdomain_rate": 18.91891891891892
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0054",
+        "timestamp": "2026-12-01T22:40:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5498,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.4,
+            "nxdomain_rate": 13.513513513513512
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0055",
+        "timestamp": "2026-12-01T22:40:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5079,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.198080634677996,
+            "nxdomain_rate": 15.74074074074074
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0056",
+        "timestamp": "2026-12-01T22:43:23Z",
+        "anomaly_type": "nxdomain_burst",
+        "severity": "low",
+        "score": 0.5709,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.9332044612842532,
+            "nxdomain_rate": 31.034482758620697
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0057",
+        "timestamp": "2026-12-01T22:45:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "low",
+        "score": 0.5322,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.9342359520193888,
+            "nxdomain_rate": 37.93103448275862
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0058",
+        "timestamp": "2026-12-01T22:45:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.559,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.932174037154983,
+            "nxdomain_rate": 10.344827586206897
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0059",
+        "timestamp": "2026-12-01T22:51:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "medium",
+        "score": 0.6279,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.9353977576081156,
+            "nxdomain_rate": 48.27586206896552
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0060",
+        "timestamp": "2026-12-01T22:57:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.767,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.8001200003195093,
+            "nxdomain_rate": 25.925925925925924
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0061",
+        "timestamp": "2026-12-01T22:57:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5832,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.866542238481348,
+            "nxdomain_rate": 21.428571428571427
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0062",
+        "timestamp": "2026-12-01T22:58:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5683,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.8656716417910448,
+            "nxdomain_rate": 21.42857142857143
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0063",
+        "timestamp": "2026-12-01T23:03:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.7755,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 3.659104564070792,
+            "nxdomain_rate": 7.272727272727272
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0064",
+        "timestamp": "2026-12-01T23:12:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5151,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 3.8,
+            "nxdomain_rate": 1.7543859649122806
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0065",
+        "timestamp": "2026-12-01T23:13:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5359,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 3.733084413255636,
+            "nxdomain_rate": 3.571428571428572
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0066",
+        "timestamp": "2026-12-01T23:28:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.527,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.866417826883181,
+            "nxdomain_rate": 21.42857142857143
+        }
+    },
+    {
+        "alert_id": "ALR-20261201-0067",
+        "timestamp": "2026-12-01T23:28:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5026,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.9342359520193888,
+            "nxdomain_rate": 17.24137931034483
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0068",
+        "timestamp": "2026-12-02T01:10:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5285,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.730641249138094,
+            "nxdomain_rate": 5.940594059405941
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0069",
+        "timestamp": "2026-12-02T01:13:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9919,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 32.93772531111007,
+            "nxdomain_rate": 10.526315789473683
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0070",
+        "timestamp": "2026-12-02T01:13:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9862,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 34.39541365133896,
+            "nxdomain_rate": 9.108527131782946
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0071",
+        "timestamp": "2026-12-02T01:14:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9503,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 30.256581784878787,
+            "nxdomain_rate": 11.45374449339207
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0072",
+        "timestamp": "2026-12-02T01:14:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9775,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 32.78906989033646,
+            "nxdomain_rate": 11.178861788617883
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0073",
+        "timestamp": "2026-12-02T01:14:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.987,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 33.66891169174152,
+            "nxdomain_rate": 8.514851485148514
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0074",
+        "timestamp": "2026-12-02T01:14:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9891,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 34.13560889494773,
+            "nxdomain_rate": 8.984375000000002
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0075",
+        "timestamp": "2026-12-02T01:15:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9636,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 30.883137146072364,
+            "nxdomain_rate": 10.583153347732182
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0076",
+        "timestamp": "2026-12-02T01:15:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9782,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 32.99560143116324,
+            "nxdomain_rate": 10.707070707070708
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0077",
+        "timestamp": "2026-12-02T01:15:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9774,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 33.34220655744693,
+            "nxdomain_rate": 12.17564870259481
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0078",
+        "timestamp": "2026-12-02T01:15:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9842,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 33.569140416444206,
+            "nxdomain_rate": 9.343936381709742
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0079",
+        "timestamp": "2026-12-02T01:16:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9768,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 29.79205494356398,
+            "nxdomain_rate": 9.843400447427292
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0080",
+        "timestamp": "2026-12-02T01:16:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9833,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 33.69811910717188,
+            "nxdomain_rate": 10.495049504950495
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0081",
+        "timestamp": "2026-12-02T01:22:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6411,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.938421420229707,
+            "nxdomain_rate": 7.6923076923076925
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0082",
+        "timestamp": "2026-12-02T01:22:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7294,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.183239078169119,
+            "nxdomain_rate": 11.111111111111112
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0083",
+        "timestamp": "2026-12-02T01:25:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9994,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.600880173684002,
+            "nxdomain_rate": 13.13131313131313
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0084",
+        "timestamp": "2026-12-02T01:25:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.061488332276714,
+            "nxdomain_rate": 5.660377358490567
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0085",
+        "timestamp": "2026-12-02T01:25:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.338225420994473,
+            "nxdomain_rate": 15.454545454545457
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0086",
+        "timestamp": "2026-12-02T01:25:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.3323556233474525,
+            "nxdomain_rate": 10.909090909090908
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0087",
+        "timestamp": "2026-12-02T01:26:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.597800873795154,
+            "nxdomain_rate": 15.151515151515152
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0088",
+        "timestamp": "2026-12-02T01:26:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.196641413811872,
+            "nxdomain_rate": 13.88888888888889
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0089",
+        "timestamp": "2026-12-02T01:26:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.2062453819176815,
+            "nxdomain_rate": 15.74074074074074
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0090",
+        "timestamp": "2026-12-02T01:26:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.200960189473457,
+            "nxdomain_rate": 10.185185185185189
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0091",
+        "timestamp": "2026-12-02T01:27:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.796828233823617,
+            "nxdomain_rate": 5.882352941176471
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0092",
+        "timestamp": "2026-12-02T01:27:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.069022856813116,
+            "nxdomain_rate": 17.924528301886795
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0093",
+        "timestamp": "2026-12-02T01:27:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.798640358950807,
+            "nxdomain_rate": 19.607843137254903
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0094",
+        "timestamp": "2026-12-02T01:27:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.4675289486702425,
+            "nxdomain_rate": 9.278350515463918
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0095",
+        "timestamp": "2026-12-02T01:28:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.068080312886386,
+            "nxdomain_rate": 7.547169811320756
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0096",
+        "timestamp": "2026-12-02T01:28:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9196,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.733333333333333,
+            "nxdomain_rate": 5.940594059405941
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0097",
+        "timestamp": "2026-12-02T01:28:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.8002,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.260374373187502,
+            "nxdomain_rate": 12.844036697247708
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0098",
+        "timestamp": "2026-12-02T01:29:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5777,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.932408952983046,
+            "nxdomain_rate": 10.576923076923077
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0099",
+        "timestamp": "2026-12-02T01:29:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5492,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.132857839910867,
+            "nxdomain_rate": 14.95327102803738
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0100",
+        "timestamp": "2026-12-02T01:33:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6379,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.79864024294388,
+            "nxdomain_rate": 7.84313725490196
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0101",
+        "timestamp": "2026-12-02T01:33:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7417,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.208169227703208,
+            "nxdomain_rate": 12.037037037037036
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0102",
+        "timestamp": "2026-12-02T01:36:23Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 50.21338938019287,
+            "nxdomain_rate": 69.7211155378486
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0103",
+        "timestamp": "2026-12-02T01:36:38Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 50.8,
+            "nxdomain_rate": 70.997375328084
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0104",
+        "timestamp": "2026-12-02T01:36:53Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 49.79004262878679,
+            "nxdomain_rate": 69.47791164658635
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0105",
+        "timestamp": "2026-12-02T01:37:08Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 46.71464787281587,
+            "nxdomain_rate": 69.90014265335236
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0106",
+        "timestamp": "2026-12-02T01:37:23Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 49.60330667547092,
+            "nxdomain_rate": 70.02688172043011
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0107",
+        "timestamp": "2026-12-02T01:37:38Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 50.30315079897362,
+            "nxdomain_rate": 70.59602649006622
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0108",
+        "timestamp": "2026-12-02T01:37:53Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 51.030619024606686,
+            "nxdomain_rate": 70.19607843137256
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0109",
+        "timestamp": "2026-12-02T01:38:08Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 46.73956567426753,
+            "nxdomain_rate": 69.472182596291
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0110",
+        "timestamp": "2026-12-02T01:38:23Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 49.14643905041344,
+            "nxdomain_rate": 70.96336499321573
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0111",
+        "timestamp": "2026-12-02T01:38:38Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 49.38353818849454,
+            "nxdomain_rate": 66.39676113360325
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0112",
+        "timestamp": "2026-12-02T01:38:53Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 50.99320134162976,
+            "nxdomain_rate": 71.37254901960785
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0113",
+        "timestamp": "2026-12-02T01:39:08Z",
+        "anomaly_type": "flood",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 46.50076663365486,
+            "nxdomain_rate": 68.00573888091823
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0114",
+        "timestamp": "2026-12-02T01:40:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5137,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.065724750915765,
+            "nxdomain_rate": 10.37735849056604
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0115",
+        "timestamp": "2026-12-02T01:44:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7459,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.13904469092577,
+            "nxdomain_rate": 10.2803738317757
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0116",
+        "timestamp": "2026-12-02T01:45:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6419,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.668000181352535,
+            "nxdomain_rate": 6.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0117",
+        "timestamp": "2026-12-02T01:48:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9934,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.333333333333333,
+            "nxdomain_rate": 9.473684210526317
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0118",
+        "timestamp": "2026-12-02T01:48:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.815,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.266182161515434,
+            "nxdomain_rate": 12.844036697247704
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0119",
+        "timestamp": "2026-12-02T01:48:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7152,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.00233408148387,
+            "nxdomain_rate": 6.666666666666667
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0120",
+        "timestamp": "2026-12-02T01:51:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7283,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.935182715390771,
+            "nxdomain_rate": 10.576923076923077
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0121",
+        "timestamp": "2026-12-02T01:51:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6926,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.263761100242474,
+            "nxdomain_rate": 10.091743119266058
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0122",
+        "timestamp": "2026-12-02T01:52:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6317,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.066195617107961,
+            "nxdomain_rate": 11.320754716981131
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0123",
+        "timestamp": "2026-12-02T01:56:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7436,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.13190692151956,
+            "nxdomain_rate": 10.2803738317757
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0124",
+        "timestamp": "2026-12-02T01:58:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5142,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.799093512217302,
+            "nxdomain_rate": 10.784313725490197
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0125",
+        "timestamp": "2026-12-02T01:58:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6348,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.26037424938441,
+            "nxdomain_rate": 6.422018348623854
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0126",
+        "timestamp": "2026-12-02T01:58:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6969,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.266666666666667,
+            "nxdomain_rate": 10.091743119266054
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0127",
+        "timestamp": "2026-12-02T01:59:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9641,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.208169227703208,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0128",
+        "timestamp": "2026-12-02T01:59:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9612,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.267635746783396,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0129",
+        "timestamp": "2026-12-02T01:59:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9593,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.263277230262493,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0130",
+        "timestamp": "2026-12-02T02:00:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9438,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.601760356758425,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0131",
+        "timestamp": "2026-12-02T02:00:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9677,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.268120321741661,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0132",
+        "timestamp": "2026-12-02T02:00:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9696,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.333333333333333,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0133",
+        "timestamp": "2026-12-02T02:00:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9713,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.328447764026737,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0134",
+        "timestamp": "2026-12-02T02:01:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8842,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.602200705399077,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0135",
+        "timestamp": "2026-12-02T02:01:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9609,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.268120197674263,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0136",
+        "timestamp": "2026-12-02T02:01:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9663,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.133333333333334,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0137",
+        "timestamp": "2026-12-02T02:01:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9666,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.25989083050926,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0138",
+        "timestamp": "2026-12-02T02:02:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9595,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.807261078483716,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0139",
+        "timestamp": "2026-12-02T02:07:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7188,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.199519939850156,
+            "nxdomain_rate": 8.333333333333332
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0140",
+        "timestamp": "2026-12-02T02:07:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6629,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.267151236435298,
+            "nxdomain_rate": 10.091743119266054
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0141",
+        "timestamp": "2026-12-02T02:08:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5017,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.265213592949832,
+            "nxdomain_rate": 12.844036697247708
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0142",
+        "timestamp": "2026-12-02T02:08:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.513,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.272969876194697,
+            "nxdomain_rate": 14.678899082568808
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0143",
+        "timestamp": "2026-12-02T02:10:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6007,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.731538256464943,
+            "nxdomain_rate": 10.891089108910892
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0144",
+        "timestamp": "2026-12-02T02:11:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.6204,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.79954660985848,
+            "nxdomain_rate": 6.862745098039215
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0145",
+        "timestamp": "2026-12-02T02:11:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.7051,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.80090684561382,
+            "nxdomain_rate": 7.84313725490196
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0146",
+        "timestamp": "2026-12-02T02:12:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.5881,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.871247439658461,
+            "nxdomain_rate": 10.679611650485436
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0147",
+        "timestamp": "2026-12-02T02:12:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.6124,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.866666666666666,
+            "nxdomain_rate": 9.70873786407767
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0148",
+        "timestamp": "2026-12-02T02:12:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.5204,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.467529059064123,
+            "nxdomain_rate": 8.24742268041237
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0149",
+        "timestamp": "2026-12-02T02:12:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.5776,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.533333333333333,
+            "nxdomain_rate": 10.20408163265306
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0150",
+        "timestamp": "2026-12-02T02:13:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.6517,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.463219726451509,
+            "nxdomain_rate": 11.34020618556701
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0151",
+        "timestamp": "2026-12-02T02:13:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.5287,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.927790982313184,
+            "nxdomain_rate": 14.423076923076922
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0152",
+        "timestamp": "2026-12-02T02:13:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.6111,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.608811748998665,
+            "nxdomain_rate": 13.13131313131313
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0153",
+        "timestamp": "2026-12-02T02:14:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6407,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.270544290288154,
+            "nxdomain_rate": 8.256880733944955
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0154",
+        "timestamp": "2026-12-02T02:14:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5306,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.273455162751751,
+            "nxdomain_rate": 11.009174311926603
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0155",
+        "timestamp": "2026-12-02T02:18:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.66,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.392754796070526,
+            "nxdomain_rate": 4.166666666666666
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0156",
+        "timestamp": "2026-12-02T02:18:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.8484,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.208650318868827,
+            "nxdomain_rate": 18.51851851851852
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0157",
+        "timestamp": "2026-12-02T02:21:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9842,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.79954672589634,
+            "nxdomain_rate": 10.784313725490197
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0158",
+        "timestamp": "2026-12-02T02:21:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.201440318789904,
+            "nxdomain_rate": 9.25925925925926
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0159",
+        "timestamp": "2026-12-02T02:21:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.264729529443533,
+            "nxdomain_rate": 5.504587155963304
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0160",
+        "timestamp": "2026-12-02T02:22:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9995,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.733782108486548,
+            "nxdomain_rate": 11.88118811881188
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0161",
+        "timestamp": "2026-12-02T02:22:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.9993,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.000933517543639,
+            "nxdomain_rate": 6.666666666666667
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0162",
+        "timestamp": "2026-12-02T02:22:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.199040066559316,
+            "nxdomain_rate": 15.74074074074074
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0163",
+        "timestamp": "2026-12-02T02:22:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.258923814597763,
+            "nxdomain_rate": 9.174311926605505
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0164",
+        "timestamp": "2026-12-02T02:23:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9996,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.741423098578438,
+            "nxdomain_rate": 14.85148514851485
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0165",
+        "timestamp": "2026-12-02T02:23:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.2,
+            "nxdomain_rate": 12.962962962962962
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0166",
+        "timestamp": "2026-12-02T02:23:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.267151112400982,
+            "nxdomain_rate": 7.339449541284402
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0167",
+        "timestamp": "2026-12-02T02:23:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.130956378299314,
+            "nxdomain_rate": 7.476635514018691
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0168",
+        "timestamp": "2026-12-02T02:24:08Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.867124562870052,
+            "nxdomain_rate": 14.563106796116507
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0169",
+        "timestamp": "2026-12-02T02:24:23Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.8018137009026205,
+            "nxdomain_rate": 15.68627450980392
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0170",
+        "timestamp": "2026-12-02T02:24:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.928714249625278,
+            "nxdomain_rate": 9.615384615384617
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0171",
+        "timestamp": "2026-12-02T02:25:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.589,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.139520887640666,
+            "nxdomain_rate": 4.672897196261682
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0172",
+        "timestamp": "2026-12-02T02:29:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6858,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.8707892281496585,
+            "nxdomain_rate": 9.708737864077673
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0173",
+        "timestamp": "2026-12-02T02:29:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7299,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.199040066559316,
+            "nxdomain_rate": 11.11111111111111
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0174",
+        "timestamp": "2026-12-02T02:31:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.505,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.2,
+            "nxdomain_rate": 14.814814814814811
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0175",
+        "timestamp": "2026-12-02T02:32:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 65.62728945296558,
+            "nxdomain_rate": 10.456852791878172
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0176",
+        "timestamp": "2026-12-02T02:32:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 67.31603089434398,
+            "nxdomain_rate": 9.41526263627354
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0177",
+        "timestamp": "2026-12-02T02:32:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 66.57337235533619,
+            "nxdomain_rate": 8.408408408408409
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0178",
+        "timestamp": "2026-12-02T02:33:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 62.69174175846146,
+            "nxdomain_rate": 10.212765957446807
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0179",
+        "timestamp": "2026-12-02T02:33:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 66.20441447504817,
+            "nxdomain_rate": 9.76837865055388
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0180",
+        "timestamp": "2026-12-02T02:33:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 66.93779556743657,
+            "nxdomain_rate": 11.752988047808763
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0181",
+        "timestamp": "2026-12-02T02:33:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 69.2620494922186,
+            "nxdomain_rate": 10.587102983638117
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0182",
+        "timestamp": "2026-12-02T02:34:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 63.303792373847415,
+            "nxdomain_rate": 10.31578947368421
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0183",
+        "timestamp": "2026-12-02T02:34:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 67.20448001192834,
+            "nxdomain_rate": 9.02777777777778
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0184",
+        "timestamp": "2026-12-02T02:34:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 66.48882819096865,
+            "nxdomain_rate": 9.729187562688065
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0185",
+        "timestamp": "2026-12-02T02:34:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 67.78644357895068,
+            "nxdomain_rate": 10.32448377581121
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0186",
+        "timestamp": "2026-12-02T02:35:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 63.01680448119498,
+            "nxdomain_rate": 10.687830687830688
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0187",
+        "timestamp": "2026-12-02T02:35:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5078,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.269089665540398,
+            "nxdomain_rate": 12.844036697247708
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0188",
+        "timestamp": "2026-12-02T02:36:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.538,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.336757184656337,
+            "nxdomain_rate": 15.454545454545451
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0189",
+        "timestamp": "2026-12-02T02:40:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.742,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.262793300857882,
+            "nxdomain_rate": 11.009174311926609
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0190",
+        "timestamp": "2026-12-02T02:40:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6903,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.200480001278037,
+            "nxdomain_rate": 4.62962962962963
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0191",
+        "timestamp": "2026-12-02T02:43:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6655,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.802721146508491,
+            "nxdomain_rate": 5.88235294117647
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0192",
+        "timestamp": "2026-12-02T02:43:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.133808890155092,
+            "nxdomain_rate": 9.345794392523365
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0193",
+        "timestamp": "2026-12-02T02:43:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.470152642281778,
+            "nxdomain_rate": 10.714285714285714
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0194",
+        "timestamp": "2026-12-02T02:43:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.268120321741661,
+            "nxdomain_rate": 8.256880733944955
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0195",
+        "timestamp": "2026-12-02T02:44:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.389654515207901,
+            "nxdomain_rate": 12.612612612612612
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0196",
+        "timestamp": "2026-12-02T02:44:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.470152769831906,
+            "nxdomain_rate": 8.035714285714286
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0197",
+        "timestamp": "2026-12-02T02:44:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.472146144862761,
+            "nxdomain_rate": 8.035714285714286
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0198",
+        "timestamp": "2026-12-02T02:44:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.400986861403275,
+            "nxdomain_rate": 13.513513513513514
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0199",
+        "timestamp": "2026-12-02T02:45:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.196162046908316,
+            "nxdomain_rate": 13.88888888888889
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0200",
+        "timestamp": "2026-12-02T02:45:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.404442633988104,
+            "nxdomain_rate": 13.513513513513514
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0201",
+        "timestamp": "2026-12-02T02:45:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.4,
+            "nxdomain_rate": 9.909909909909908
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0202",
+        "timestamp": "2026-12-02T02:45:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.450771687067589,
+            "nxdomain_rate": 6.25
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0203",
+        "timestamp": "2026-12-02T02:46:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.937495919685093,
+            "nxdomain_rate": 12.5
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0204",
+        "timestamp": "2026-12-02T02:46:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.40938525293376,
+            "nxdomain_rate": 11.711711711711713
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0205",
+        "timestamp": "2026-12-02T02:46:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.000799953039927,
+            "nxdomain_rate": 14.444444444444445
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0206",
+        "timestamp": "2026-12-02T02:46:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5728,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.198080634677996,
+            "nxdomain_rate": 10.185185185185183
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0207",
+        "timestamp": "2026-12-02T02:47:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5925,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.735578497427341,
+            "nxdomain_rate": 10.891089108910892
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0208",
+        "timestamp": "2026-12-02T02:47:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6079,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.997201179237755,
+            "nxdomain_rate": 10.476190476190476
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0209",
+        "timestamp": "2026-12-02T02:51:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6044,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.663113006396589,
+            "nxdomain_rate": 10.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0210",
+        "timestamp": "2026-12-02T02:51:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7951,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.137615872402948,
+            "nxdomain_rate": 13.084112149532707
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0211",
+        "timestamp": "2026-12-02T02:52:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5289,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.133333333333334,
+            "nxdomain_rate": 15.887850467289718
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0212",
+        "timestamp": "2026-12-02T02:52:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5091,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.268604837239074,
+            "nxdomain_rate": 13.761467889908255
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0213",
+        "timestamp": "2026-12-02T02:54:23Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 128.3828811869745,
+            "nxdomain_rate": 88.05815160955348
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0214",
+        "timestamp": "2026-12-02T02:54:38Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 127.1672445985596,
+            "nxdomain_rate": 87.25747246984793
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0215",
+        "timestamp": "2026-12-02T02:54:53Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 126.99047509074236,
+            "nxdomain_rate": 87.25078698845749
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0216",
+        "timestamp": "2026-12-02T02:55:08Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 120.33084106158648,
+            "nxdomain_rate": 88.74722838137473
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0217",
+        "timestamp": "2026-12-02T02:55:23Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 122.5088310444201,
+            "nxdomain_rate": 85.96300326441785
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0218",
+        "timestamp": "2026-12-02T02:55:38Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 122.55914956474028,
+            "nxdomain_rate": 88.90701468189232
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0219",
+        "timestamp": "2026-12-02T02:55:53Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 123.31598990573964,
+            "nxdomain_rate": 87.77717685235262
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0220",
+        "timestamp": "2026-12-02T02:56:08Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 117.94119758948662,
+            "nxdomain_rate": 88.07235726399095
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0221",
+        "timestamp": "2026-12-02T02:56:23Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 124.51673004011856,
+            "nxdomain_rate": 88.75802997858673
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0222",
+        "timestamp": "2026-12-02T02:56:38Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 124.69991997866096,
+            "nxdomain_rate": 87.80748663101605
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0223",
+        "timestamp": "2026-12-02T02:56:53Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 125.97480450160718,
+            "nxdomain_rate": 88.04232804232804
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0224",
+        "timestamp": "2026-12-02T02:57:08Z",
+        "anomaly_type": "flood",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 122.9415310090522,
+            "nxdomain_rate": 87.1475054229935
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0225",
+        "timestamp": "2026-12-02T02:57:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5336,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.132857839910867,
+            "nxdomain_rate": 6.5420560747663545
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0226",
+        "timestamp": "2026-12-02T02:58:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5632,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.199520062713772,
+            "nxdomain_rate": 11.11111111111111
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0227",
+        "timestamp": "2026-12-02T03:02:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7324,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.261825511626493,
+            "nxdomain_rate": 9.174311926605505
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0228",
+        "timestamp": "2026-12-02T03:02:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5966,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.265213592949832,
+            "nxdomain_rate": 14.678899082568808
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0229",
+        "timestamp": "2026-12-02T03:05:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.5312916111850865,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0230",
+        "timestamp": "2026-12-02T03:05:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 1.4669600398975575,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0231",
+        "timestamp": "2026-12-02T03:06:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 4.669468407480351,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0232",
+        "timestamp": "2026-12-02T03:06:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 4.0,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0233",
+        "timestamp": "2026-12-02T03:06:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 3.401133754786108,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0234",
+        "timestamp": "2026-12-02T03:06:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.05737866020953,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0235",
+        "timestamp": "2026-12-02T03:07:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 3.9404260497854935,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0236",
+        "timestamp": "2026-12-02T03:07:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 3.533333333333333,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0237",
+        "timestamp": "2026-12-02T03:07:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 4.066124482038132,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0238",
+        "timestamp": "2026-12-02T03:07:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 5.194459243473628,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0239",
+        "timestamp": "2026-12-02T03:08:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 3.269500275421636,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0240",
+        "timestamp": "2026-12-02T03:08:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 2.599826689313306,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0241",
+        "timestamp": "2026-12-02T03:08:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 5.8023208788383975,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0242",
+        "timestamp": "2026-12-02T03:08:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 5.132648936343217,
+            "nxdomain_rate": 1.2987012987012987
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0243",
+        "timestamp": "2026-12-02T03:09:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.9805,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.796828233823617,
+            "nxdomain_rate": 0.9803921568627452
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0244",
+        "timestamp": "2026-12-02T03:09:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.683,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.137615872402948,
+            "nxdomain_rate": 13.084112149532707
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0245",
+        "timestamp": "2026-12-02T03:09:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6552,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.132857839910867,
+            "nxdomain_rate": 10.2803738317757
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0246",
+        "timestamp": "2026-12-02T03:16:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.998,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 13.80092000244957,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0247",
+        "timestamp": "2026-12-02T03:16:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9966,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 13.933333333333334,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0248",
+        "timestamp": "2026-12-02T03:16:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9977,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 13.733333333333333,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0249",
+        "timestamp": "2026-12-02T03:17:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9966,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 12.665822332552006,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0250",
+        "timestamp": "2026-12-02T03:17:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9971,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 13.733333333333333,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0251",
+        "timestamp": "2026-12-02T03:17:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9967,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 13.600906669080736,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0252",
+        "timestamp": "2026-12-02T03:17:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.996,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 13.866666666666667,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0253",
+        "timestamp": "2026-12-02T03:18:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9923,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 12.530827114445582,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0254",
+        "timestamp": "2026-12-02T03:18:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9969,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 13.669400605110464,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0255",
+        "timestamp": "2026-12-02T03:18:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9954,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 13.73241789739849,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0256",
+        "timestamp": "2026-12-02T03:18:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9939,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 14.066666666666666,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0257",
+        "timestamp": "2026-12-02T03:19:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9969,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 12.331689002902532,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0258",
+        "timestamp": "2026-12-02T03:19:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5106,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.261825511626493,
+            "nxdomain_rate": 17.431192660550458
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0259",
+        "timestamp": "2026-12-02T03:20:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5253,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.128106146732155,
+            "nxdomain_rate": 17.75700934579439
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0260",
+        "timestamp": "2026-12-02T03:24:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6592,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.1937654339839465,
+            "nxdomain_rate": 5.555555555555555
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0261",
+        "timestamp": "2026-12-02T03:24:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6285,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.202400892488228,
+            "nxdomain_rate": 12.037037037037036
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0262",
+        "timestamp": "2026-12-02T03:27:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6224,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.6,
+            "nxdomain_rate": 7.070707070707072
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0263",
+        "timestamp": "2026-12-02T03:27:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.7517,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.531156309096568,
+            "nxdomain_rate": 11.224489795918366
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0264",
+        "timestamp": "2026-12-02T03:28:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9016,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.467960175911959,
+            "nxdomain_rate": 6.185567010309279
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0265",
+        "timestamp": "2026-12-02T03:28:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8671,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.32953574691528,
+            "nxdomain_rate": 8.421052631578949
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0266",
+        "timestamp": "2026-12-02T03:28:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8781,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.336290295839564,
+            "nxdomain_rate": 8.421052631578947
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0267",
+        "timestamp": "2026-12-02T03:28:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8831,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.200413228606425,
+            "nxdomain_rate": 6.451612903225806
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0268",
+        "timestamp": "2026-12-02T03:29:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8909,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.467529059064123,
+            "nxdomain_rate": 12.371134020618555
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0269",
+        "timestamp": "2026-12-02T03:29:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8818,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.397441078160233,
+            "nxdomain_rate": 9.375000000000002
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0270",
+        "timestamp": "2026-12-02T03:29:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8982,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.201653668470036,
+            "nxdomain_rate": 13.978494623655916
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0271",
+        "timestamp": "2026-12-02T03:29:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8616,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.4004266678027,
+            "nxdomain_rate": 9.374999999999998
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0272",
+        "timestamp": "2026-12-02T03:30:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8638,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.467097889304807,
+            "nxdomain_rate": 7.216494845360824
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0273",
+        "timestamp": "2026-12-02T03:30:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8783,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.467097778925644,
+            "nxdomain_rate": 13.402061855670103
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0274",
+        "timestamp": "2026-12-02T03:30:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.8359,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.733333333333333,
+            "nxdomain_rate": 10.89108910891089
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0275",
+        "timestamp": "2026-12-02T03:30:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.6371,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.065253585804424,
+            "nxdomain_rate": 10.37735849056604
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0276",
+        "timestamp": "2026-12-02T03:31:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5139,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.866209065874736,
+            "nxdomain_rate": 4.854368932038835
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0277",
+        "timestamp": "2026-12-02T03:31:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.803,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.262793053086685,
+            "nxdomain_rate": 13.761467889908255
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0278",
+        "timestamp": "2026-12-02T03:31:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5464,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.271029253195526,
+            "nxdomain_rate": 11.009174311926603
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0279",
+        "timestamp": "2026-12-02T03:35:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7098,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.868956289455605,
+            "nxdomain_rate": 7.766990291262137
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0280",
+        "timestamp": "2026-12-02T03:35:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.7444,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.198080634677996,
+            "nxdomain_rate": 9.25925925925926
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0281",
+        "timestamp": "2026-12-02T03:38:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.858893283543263,
+            "nxdomain_rate": 10.679611650485436
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0282",
+        "timestamp": "2026-12-02T03:38:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.208650442044271,
+            "nxdomain_rate": 10.185185185185183
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0283",
+        "timestamp": "2026-12-02T03:38:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.111524718215816,
+            "nxdomain_rate": 8.41121495327103
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0284",
+        "timestamp": "2026-12-02T03:39:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.754497338536516,
+            "nxdomain_rate": 9.9009900990099
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0285",
+        "timestamp": "2026-12-02T03:39:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.266666666666667,
+            "nxdomain_rate": 6.422018348623854
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0286",
+        "timestamp": "2026-12-02T03:39:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.1904127829560585,
+            "nxdomain_rate": 9.25925925925926
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0287",
+        "timestamp": "2026-12-02T03:39:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.271514404986914,
+            "nxdomain_rate": 7.339449541284402
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0288",
+        "timestamp": "2026-12-02T03:40:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.602200705399077,
+            "nxdomain_rate": 13.131313131313131
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0289",
+        "timestamp": "2026-12-02T03:40:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.269089665540398,
+            "nxdomain_rate": 11.926605504587156
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0290",
+        "timestamp": "2026-12-02T03:40:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.195682621128902,
+            "nxdomain_rate": 9.25925925925926
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0291",
+        "timestamp": "2026-12-02T03:40:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.1937654339839465,
+            "nxdomain_rate": 11.11111111111111
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0292",
+        "timestamp": "2026-12-02T03:41:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.743223336684966,
+            "nxdomain_rate": 11.88118811881188
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0293",
+        "timestamp": "2026-12-02T03:41:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.995802548319766,
+            "nxdomain_rate": 13.333333333333334
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0294",
+        "timestamp": "2026-12-02T03:41:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.270544290288154,
+            "nxdomain_rate": 7.339449541284402
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0295",
+        "timestamp": "2026-12-02T03:41:53Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6892,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 7.200480001278037,
+            "nxdomain_rate": 14.814814814814811
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0296",
+        "timestamp": "2026-12-02T03:42:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6747,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.866666666666666,
+            "nxdomain_rate": 6.79611650485437
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0297",
+        "timestamp": "2026-12-02T03:42:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6637,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "classic",
+        "features": {
+            "qps": 6.933333333333334,
+            "nxdomain_rate": 11.538461538461538
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0298",
+        "timestamp": "2026-12-02T07:06:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6181,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 16.201080279392453,
+            "nxdomain_rate": 17.28395061728395
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0299",
+        "timestamp": "2026-12-02T07:56:08Z",
+        "anomaly_type": "nxdomain_burst",
+        "severity": "low",
+        "score": 0.516,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 3.6024015703063776,
+            "nxdomain_rate": 12.962962962962962
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0300",
+        "timestamp": "2026-12-02T07:58:08Z",
+        "anomaly_type": "nxdomain_burst",
+        "severity": "medium",
+        "score": 0.525,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 3.733084476962696,
+            "nxdomain_rate": 21.428571428571427
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0301",
+        "timestamp": "2026-12-02T07:58:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.6925,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 3.466204476491523,
+            "nxdomain_rate": 7.6923076923076925
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0302",
+        "timestamp": "2026-12-02T07:58:38Z",
+        "anomaly_type": "nxdomain_burst",
+        "severity": "low",
+        "score": 0.536,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 3.800760168250227,
+            "nxdomain_rate": 15.789473684210526
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0303",
+        "timestamp": "2026-12-02T08:06:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5097,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.666666666666667,
+            "nxdomain_rate": 6.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0304",
+        "timestamp": "2026-12-02T08:09:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9356,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 67.01340296651716,
+            "nxdomain_rate": 8.756218905472636
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0305",
+        "timestamp": "2026-12-02T08:09:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9568,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 68.03945030594097,
+            "nxdomain_rate": 11.263467189030363
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0306",
+        "timestamp": "2026-12-02T08:09:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9624,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 68.526055622495,
+            "nxdomain_rate": 7.98442064264849
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0307",
+        "timestamp": "2026-12-02T08:10:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9635,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 68.3424462426879,
+            "nxdomain_rate": 8.195121951219512
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0308",
+        "timestamp": "2026-12-02T08:10:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9526,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 67.18156972504025,
+            "nxdomain_rate": 10.20812685827552
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0309",
+        "timestamp": "2026-12-02T08:10:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9618,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 67.77851959143766,
+            "nxdomain_rate": 11.22047244094488
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0310",
+        "timestamp": "2026-12-02T08:10:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9594,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 67.59549392214596,
+            "nxdomain_rate": 10.552268244575938
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0311",
+        "timestamp": "2026-12-02T08:11:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9648,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 68.1075308946113,
+            "nxdomain_rate": 9.500489715964742
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0312",
+        "timestamp": "2026-12-02T08:11:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.96,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 67.47116445642013,
+            "nxdomain_rate": 9.189723320158102
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0313",
+        "timestamp": "2026-12-02T08:11:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9621,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 67.97734117631121,
+            "nxdomain_rate": 11.470588235294118
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0314",
+        "timestamp": "2026-12-02T08:11:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9553,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 67.5684677600865,
+            "nxdomain_rate": 10.355029585798816
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0315",
+        "timestamp": "2026-12-02T08:12:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9586,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 67.78304118607743,
+            "nxdomain_rate": 10.925196850393702
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0316",
+        "timestamp": "2026-12-02T08:20:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9999,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.132857839910867,
+            "nxdomain_rate": 12.149532710280374
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0317",
+        "timestamp": "2026-12-02T08:20:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.467164445769816,
+            "nxdomain_rate": 8.035714285714285
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0318",
+        "timestamp": "2026-12-02T08:20:53Z",
+        "anomaly_type": "nxdomain_burst",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.397041246622769,
+            "nxdomain_rate": 16.216216216216218
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0319",
+        "timestamp": "2026-12-02T08:21:08Z",
+        "anomaly_type": "nxdomain_burst",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.402961121276576,
+            "nxdomain_rate": 14.414414414414416
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0320",
+        "timestamp": "2026-12-02T08:21:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.399506731122488,
+            "nxdomain_rate": 11.711711711711713
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0321",
+        "timestamp": "2026-12-02T08:21:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.533333333333333,
+            "nxdomain_rate": 10.619469026548671
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0322",
+        "timestamp": "2026-12-02T08:21:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.533333333333333,
+            "nxdomain_rate": 7.964601769911504
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0323",
+        "timestamp": "2026-12-02T08:22:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.333333333333333,
+            "nxdomain_rate": 7.272727272727272
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0324",
+        "timestamp": "2026-12-02T08:22:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.466666666666667,
+            "nxdomain_rate": 10.714285714285715
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0325",
+        "timestamp": "2026-12-02T08:22:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.533333333333333,
+            "nxdomain_rate": 11.504424778761065
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0326",
+        "timestamp": "2026-12-02T08:22:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.527311484146017,
+            "nxdomain_rate": 7.964601769911503
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0327",
+        "timestamp": "2026-12-02T08:23:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.339694370471713,
+            "nxdomain_rate": 8.181818181818182
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0328",
+        "timestamp": "2026-12-02T08:23:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.533333333333333,
+            "nxdomain_rate": 8.849557522123893
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0329",
+        "timestamp": "2026-12-02T08:23:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9966,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.866208948699245,
+            "nxdomain_rate": 12.62135922330097
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0330",
+        "timestamp": "2026-12-02T08:28:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5657,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.466666666666667,
+            "nxdomain_rate": 8.24742268041237
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0331",
+        "timestamp": "2026-12-02T08:31:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 104.41098081023456,
+            "nxdomain_rate": 87.23675813656668
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0332",
+        "timestamp": "2026-12-02T08:31:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 107.70152387053868,
+            "nxdomain_rate": 86.27935723114956
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0333",
+        "timestamp": "2026-12-02T08:32:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9999,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 104.3489883544883,
+            "nxdomain_rate": 90.33290653008962
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0334",
+        "timestamp": "2026-12-02T08:32:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 107.53333333333332,
+            "nxdomain_rate": 87.60074395536267
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0335",
+        "timestamp": "2026-12-02T08:32:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 107.9405289080476,
+            "nxdomain_rate": 88.01729462631253
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0336",
+        "timestamp": "2026-12-02T08:32:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 111.08149672337224,
+            "nxdomain_rate": 89.56208758248351
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0337",
+        "timestamp": "2026-12-02T08:33:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9999,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 104.18195024325122,
+            "nxdomain_rate": 86.17157490396926
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0338",
+        "timestamp": "2026-12-02T08:33:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 108.0,
+            "nxdomain_rate": 88.39506172839506
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0339",
+        "timestamp": "2026-12-02T08:33:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 109.92600540199082,
+            "nxdomain_rate": 87.99272286234081
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0340",
+        "timestamp": "2026-12-02T08:33:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 111.9258701760038,
+            "nxdomain_rate": 88.80285884455034
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0341",
+        "timestamp": "2026-12-02T08:34:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9999,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 105.14034403539875,
+            "nxdomain_rate": 88.142041851617
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0342",
+        "timestamp": "2026-12-02T08:34:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9999,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 104.8069866852692,
+            "nxdomain_rate": 88.35877862595419
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0343",
+        "timestamp": "2026-12-02T08:43:23Z",
+        "anomaly_type": "nxdomain_burst",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 4.327851369799421,
+            "nxdomain_rate": 13.846153846153848
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0344",
+        "timestamp": "2026-12-02T08:43:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 0.7342634034438861,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0345",
+        "timestamp": "2026-12-02T08:43:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 4.666044487584743,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0346",
+        "timestamp": "2026-12-02T08:44:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 4.200840185960777,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0347",
+        "timestamp": "2026-12-02T08:44:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 3.466666666666667,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0348",
+        "timestamp": "2026-12-02T08:44:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 2.6,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0349",
+        "timestamp": "2026-12-02T08:44:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 5.054871943896787,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0350",
+        "timestamp": "2026-12-02T08:45:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 5.078177245089315,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0351",
+        "timestamp": "2026-12-02T08:45:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 3.7997466349209152,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0352",
+        "timestamp": "2026-12-02T08:45:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 4.532729085493132,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0353",
+        "timestamp": "2026-12-02T08:45:53Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 4.4678580192203485,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0354",
+        "timestamp": "2026-12-02T08:46:08Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 4.065040685080981,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0355",
+        "timestamp": "2026-12-02T08:46:23Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 5.468489473158831,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0356",
+        "timestamp": "2026-12-02T08:46:38Z",
+        "anomaly_type": "unknown",
+        "severity": "critical",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 4.266951111868466,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0357",
+        "timestamp": "2026-12-02T08:46:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.1937654339839465,
+            "nxdomain_rate": 10.185185185185183
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0358",
+        "timestamp": "2026-12-02T08:54:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.89,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.730387444393411,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0359",
+        "timestamp": "2026-12-02T08:54:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8825,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.536240395348528,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0360",
+        "timestamp": "2026-12-02T08:54:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8913,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.6451871837694,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0361",
+        "timestamp": "2026-12-02T08:55:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8895,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 13.74891537876723,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0362",
+        "timestamp": "2026-12-02T08:55:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8915,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.59902679383626,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0363",
+        "timestamp": "2026-12-02T08:55:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8918,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.671556872630996,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0364",
+        "timestamp": "2026-12-02T08:55:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8861,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.535271493566793,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0365",
+        "timestamp": "2026-12-02T08:56:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.9522,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 13.733333333333333,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0366",
+        "timestamp": "2026-12-02T08:56:23Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8989,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.6,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0367",
+        "timestamp": "2026-12-02T08:56:38Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8873,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.46570234823045,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0368",
+        "timestamp": "2026-12-02T08:56:53Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8937,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.63933989885547,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0369",
+        "timestamp": "2026-12-02T08:57:08Z",
+        "anomaly_type": "tunneling",
+        "severity": "high",
+        "score": 0.8989,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 14.026182206786,
+            "nxdomain_rate": 0.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0370",
+        "timestamp": "2026-12-02T09:05:38Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5875,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.600880173684002,
+            "nxdomain_rate": 3.03030303030303
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0371",
+        "timestamp": "2026-12-02T09:05:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.8476,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.466235501532084,
+            "nxdomain_rate": 11.34020618556701
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0372",
+        "timestamp": "2026-12-02T09:06:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9644,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.400426777043932,
+            "nxdomain_rate": 8.333333333333334
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0373",
+        "timestamp": "2026-12-02T09:06:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9376,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.4004266678027,
+            "nxdomain_rate": 8.333333333333332
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0374",
+        "timestamp": "2026-12-02T09:06:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9335,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.666666666666667,
+            "nxdomain_rate": 8.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0375",
+        "timestamp": "2026-12-02T09:06:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9372,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.731538371319236,
+            "nxdomain_rate": 4.950495049504951
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0376",
+        "timestamp": "2026-12-02T09:07:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9481,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.868040186793111,
+            "nxdomain_rate": 10.679611650485436
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0377",
+        "timestamp": "2026-12-02T09:07:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9434,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.533333333333333,
+            "nxdomain_rate": 7.142857142857142
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0378",
+        "timestamp": "2026-12-02T09:07:38Z",
+        "anomaly_type": "nxdomain_burst",
+        "severity": "high",
+        "score": 0.9371,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.599120061012707,
+            "nxdomain_rate": 14.14141414141414
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0379",
+        "timestamp": "2026-12-02T09:07:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.9375,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.334600280417044,
+            "nxdomain_rate": 8.421052631578949
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0380",
+        "timestamp": "2026-12-02T09:08:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 0.94,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.666222280290529,
+            "nxdomain_rate": 9.000000000000002
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0381",
+        "timestamp": "2026-12-02T09:08:23Z",
+        "anomaly_type": "nxdomain_burst",
+        "severity": "high",
+        "score": 0.9356,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.865751174588977,
+            "nxdomain_rate": 13.59223300970874
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0382",
+        "timestamp": "2026-12-02T09:08:38Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.9034,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.80090684561382,
+            "nxdomain_rate": 9.803921568627452
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0383",
+        "timestamp": "2026-12-02T09:08:53Z",
+        "anomaly_type": "unknown",
+        "severity": "medium",
+        "score": 0.7716,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.922257720979766,
+            "nxdomain_rate": 10.576923076923078
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0384",
+        "timestamp": "2026-12-02T09:09:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.509,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 6.942126723469468,
+            "nxdomain_rate": 12.5
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0385",
+        "timestamp": "2026-12-02T09:13:23Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.5093,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.067137779032147,
+            "nxdomain_rate": 8.49056603773585
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0386",
+        "timestamp": "2026-12-02T09:16:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.206726339414184,
+            "nxdomain_rate": 12.037037037037036
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0387",
+        "timestamp": "2026-12-02T09:16:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.265697844953384,
+            "nxdomain_rate": 8.256880733944955
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0388",
+        "timestamp": "2026-12-02T09:17:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.000933517543639,
+            "nxdomain_rate": 10.476190476190476
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0389",
+        "timestamp": "2026-12-02T09:17:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.266666666666667,
+            "nxdomain_rate": 7.339449541284404
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0390",
+        "timestamp": "2026-12-02T09:17:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.333822223523926,
+            "nxdomain_rate": 6.363636363636364
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0391",
+        "timestamp": "2026-12-02T09:17:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.265697844953384,
+            "nxdomain_rate": 5.504587155963303
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0392",
+        "timestamp": "2026-12-02T09:18:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.267635746783396,
+            "nxdomain_rate": 11.926605504587156
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0393",
+        "timestamp": "2026-12-02T09:18:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.266666666666667,
+            "nxdomain_rate": 7.339449541284404
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0394",
+        "timestamp": "2026-12-02T09:18:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.327959590098477,
+            "nxdomain_rate": 9.090909090909092
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0395",
+        "timestamp": "2026-12-02T09:18:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.338714963704498,
+            "nxdomain_rate": 10.0
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0396",
+        "timestamp": "2026-12-02T09:19:08Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.066195617107961,
+            "nxdomain_rate": 8.49056603773585
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0397",
+        "timestamp": "2026-12-02T09:19:23Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.333333333333333,
+            "nxdomain_rate": 8.181818181818182
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0398",
+        "timestamp": "2026-12-02T09:19:38Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.2,
+            "nxdomain_rate": 11.111111111111112
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0399",
+        "timestamp": "2026-12-02T09:19:53Z",
+        "anomaly_type": "unknown",
+        "severity": "high",
+        "score": 1.0,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.266182161515434,
+            "nxdomain_rate": 10.091743119266054
+        }
+    },
+    {
+        "alert_id": "ALR-20261202-0400",
+        "timestamp": "2026-12-02T09:20:08Z",
+        "anomaly_type": "unknown",
+        "severity": "low",
+        "score": 0.8667,
+        "source_ip": "unknown",
+        "target": "resolver (10.10.10.20)",
+        "transport": "doh",
+        "features": {
+            "qps": 7.466168953925393,
+            "nxdomain_rate": 8.928571428571429
+        }
+    }
+]
