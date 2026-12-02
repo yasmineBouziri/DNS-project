@@ -189,7 +189,7 @@ Vagrant.configure("2") do |config|
       type: "shell",
       run: "once",
       inline: "bash /vagrant/dot-doh-certificats/install-dot-doh.sh"
-    end
+    
     machine.vm.provision "monitoring-resolver",
       type: "shell",
       path: "monitoring/setup-resolver-monitoring.sh"
@@ -223,6 +223,7 @@ Vagrant.configure("2") do |config|
       type: "shell",
       path: "monitoring/setup-supervision.sh"
   end
+  
 #-----attacker-----
   config.vm.define "attacker", autostart: false do |machine|
     machine.vm.hostname = "attacker"
