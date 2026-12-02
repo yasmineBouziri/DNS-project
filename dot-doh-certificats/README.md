@@ -49,18 +49,21 @@ Les clés privées (`*.key`), `*.csr`, `*.srl` et `*.pcap` ne sont **jamais** ve
 
 ## Installation
 
-1. Générer ou récupérer la CA et le certificat serveur dans `pki/`.
-2. Copier `dns.crt`, `dns.key` et `ca.crt` dans `/etc/unbound/certs/` (propriétaire `root:unbound`, clé en `640`, dossier en `750`).
-3. Copier `unbound/dot-doh.conf` dans `/etc/unbound/unbound.conf.d/`.
-4. Vérifier puis démarrer :
+## Installation
 
-```bash
-sudo unbound-checkconf
-sudo systemctl restart unbound
-sudo ss -tulpn | grep unbound
-```
+Automatique : `vagrant up resolver` lance `install-dot-doh.sh` (provisioner `dot-doh-resolver`),
+après `install-unbound.sh` et `dnssec-resolver`.
 
-5. Installer la CA sur les clients (`/usr/local/share/ca-certificates/lab-ca.crt` puis `sudo update-ca-certificates`).
+Le script :
+1. crée la CA du labo, la clé et le certificat serveur s'ils manquent ou sont incohérents (réparation automatique) ;
+2. installe `dns.crt`, `dns.key` et `ca.crt` dans `/etc/unbound/certs/` (`root:unbound`, clé en `640`) ;
+3. ajoute la CA au magasin de confiance de la VM ;
+4. installe `unbound/dot-doh.conf`, vérifie avec `unbound-checkconf` et redémarre Unbound.
+
+Rejouer à la main : `vagrant provision resolver --provision-with dot-doh-resolver`.
+
+Chaque poste a sa propre CA. Le client lit `ca.crt` dans le dossier partagé :
+`/vagrant/dot-doh-certificats/pki/ca.crt`. `kdig` est installé sur le client par le provisioner `client-tools`.
 
 ## Tests de fonctionnement
 
