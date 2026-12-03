@@ -18,3 +18,8 @@ __pycache__/
 .venv
 .venv/
 .venv-1
+
+# Agent IA (environnement virtuel et dossiers runtime)
+agent-ia/.venv/
+agent-ia/alertes/
+agent-ia/journal/

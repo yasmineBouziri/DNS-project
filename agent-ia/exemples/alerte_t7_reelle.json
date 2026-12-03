@@ -1,0 +1,28 @@
+[
+  {
+    "alert_id": "ALR-20260301-0021",
+    "timestamp": "2026-03-01T01:41:20Z",
+    "anomaly_type": "flood",
+    "severity": "high",
+    "score": 1.0,
+    "source_ip": "unknown",
+    "target": "resolver (10.10.10.20)",
+    "transport": "classic",
+    "features": { "qps": 386.99, "nxdomain_rate": 26.07 }
+  },
+  {
+    "alert_id": "ALR-20260301-0001",
+    "timestamp": "2026-03-01T00:01:30Z",
+    "anomaly_type": "unknown",
+    "severity": "low",
+    "score": 0.5162,
+    "source_ip": "unknown",
+    "target": "resolver (10.10.10.20)",
+    "transport": "classic",
+    "features": { "qps": 108.81, "nxdomain_rate": 4.72 }
+  },
+  {
+    "alert_id": "ALR-MAL-FORMEE",
+    "anomaly_type": "flood"
+  }
+]

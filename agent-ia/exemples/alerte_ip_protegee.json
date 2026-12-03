@@ -1,0 +1,11 @@
+{
+  "alert_id": "ALR-TEST-PROTEGEE",
+  "timestamp": "2026-11-24T16:00:00Z",
+  "anomaly_type": "flood",
+  "severity": "critical",
+  "score": 0.99,
+  "source_ip": "10.10.10.20",
+  "target": "resolver (10.10.10.20)",
+  "transport": "classic",
+  "features": { "qps": 900, "nxdomain_rate": 3 }
+}
