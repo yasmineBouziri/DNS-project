@@ -67,6 +67,17 @@ Vagrant.configure("2") do |config|
         resolvectl flush-caches
         echo "Client routes configured"
       SHELL
+    # automatically install client tools (kdig + HTTP/2 client for DoH scenarios)
+    machine.vm.provision "client-tools",
+      type: "shell",
+      run: "once",
+      inline: "DEBIAN_FRONTEND=noninteractive apt-get update -qq && apt-get install -y -qq knot-dnsutils python3-httpx python3-h2"
+
+    # keep client clock synchronized for supervision / ML window matching
+    machine.vm.provision "client-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
 
 #-----Primary DNS-----
@@ -100,6 +111,20 @@ Vagrant.configure("2") do |config|
     inline: <<-SHELL
     bash /vagrant/dns/bind9/setup-bind9.sh primary
      SHELL
+    # automatically install and configure DNSSEC on Primary
+    machine.vm.provision "dnssec-primary",
+    type: "shell",
+    run: "once",
+    inline: "bash /vagrant/dnssec/scripts/setup-primary.sh"
+
+    machine.vm.provision "monitoring-bind-primary",
+      type: "shell",
+      path: "monitoring/setup-bind-monitoring.sh"
+
+    machine.vm.provision "primary-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
 
 #-----Secondary DNS-----
@@ -133,6 +158,15 @@ Vagrant.configure("2") do |config|
         inline: <<-SHELL
         bash /vagrant/dns/bind9/setup-bind9.sh secondary
     SHELL
+
+    machine.vm.provision "monitoring-bind-secondary",
+      type: "shell",
+      path: "monitoring/setup-bind-monitoring.sh"
+
+    machine.vm.provision "secondary-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
  #-----resolver-----
   config.vm.define "resolver" do |machine|
@@ -157,9 +191,29 @@ Vagrant.configure("2") do |config|
         ip route replace 10.10.30.0/24 via 10.10.10.1
         echo "Resolver routes configured"
       SHELL
-      
+
     machine.vm.provision "shell",
       path: "dns/unbound/install-unbound.sh"
+
+    # automatically install and configure DNSSEC on Resolver
+      machine.vm.provision "dnssec-resolver",
+      type: "shell",
+      run: "once",  
+      inline: "bash /vagrant/dnssec/scripts/setup-resolver.sh"
+    # automatically install and configure DoH on Resolver  
+      machine.vm.provision "dot-doh-resolver",
+      type: "shell",
+      run: "once",
+      inline: "bash /vagrant/dot-doh-certificats/install-dot-doh.sh"
+    
+    machine.vm.provision "monitoring-resolver",
+      type: "shell",
+      path: "monitoring/setup-resolver-monitoring.sh"
+
+    machine.vm.provision "resolver-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
 
 #-----supervision-----
@@ -185,7 +239,17 @@ Vagrant.configure("2") do |config|
         ip route replace 10.10.20.0/24 via 10.10.30.1
         echo "Supervision routes configured"
       SHELL
+
+    machine.vm.provision "supervision",
+      type: "shell",
+      path: "monitoring/setup-supervision.sh"
+
+    machine.vm.provision "supervision-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end
+  
 #-----attacker-----
   config.vm.define "attacker", autostart: false do |machine|
     machine.vm.hostname = "attacker"

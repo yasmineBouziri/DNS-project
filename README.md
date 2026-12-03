@@ -42,19 +42,31 @@ Deux machines d'une même zone se parlent directement. Pour passer d'une zone à
 ## Organisation du dépôt
 
 ```text
-Vagrantfile       laboratoire : VM, réseaux, routes (à la racine)
-network/          plan d'adressage, schéma réseau
-dns/bind9/        serveurs autoritaires
-dns/unbound/      résolveur
-dnssec/           signature des zones et validation
-encrypted_dns/    DoT et DoH
-monitoring/       Prometheus, métriques
-machine_learning/ détection d'anomalies
-ai_agent/         agent IA
-wireshark/        captures et analyses
-tests/            scénarios de test communs (dont test-network.sh)
-documentation/    rapport
+Vagrantfile                    laboratoire : VM, réseaux, routes et provisioning automatisé
+dns/bind9/                     configuration des serveurs autoritatifs BIND9 (Primary/Secondary)
+dns/unbound/                   configuration du résolveur récursif Unbound
+dnssec/                        signature des zones et validation DNSSEC
+dot-doh-certificats/           PKI, configuration et mesures DoT (TCP/853) et DoH (TCP/443)
+monitoring/                    Prometheus, Grafana, exporters, NTP et tests unitaires Tâche 6
+prometheus.yml                 cibles Prometheus du laboratoire
+dns-supervision-dashboard.json dashboard Grafana provisionné automatiquement
+scripts/                       tests réseau/supervision, scénarios DNS, collecte et préparation ML
+data/                          échantillons et jeux de données validés (Tâche 6)
+final/                         détection d'anomalies ML finale (Tâche 7 : modèles, scripts, données lab, alertes)
+docs/tache6-supervision.md     documentation supervision, collecte et reproductibilité (Tâche 6)
+docs/tache7/                   documentation complète ML synthétique et adaptation lab (Tâche 7)
+agent-ia/                      Agent IA d'analyse et de réponse supervisée en dry-run + relais d'alertes
 ```
+
+## Documentations par module
+
+- **Résolveur Unbound (Tâche 3) :** [dns/unbound/README.md](dns/unbound/README.md)
+- **Validation DNSSEC (Tâche 4) :** [dnssec/README.md](dnssec/README.md)
+- **Chiffrement DoT / DoH (Tâche 5) :** [dot-doh-certificats/README.md](dot-doh-certificats/README.md)
+- **Supervision, collecte et préparation ML (Tâche 6) :** [docs/tache6-supervision.md](docs/tache6-supervision.md)
+- **Détection d'anomalies par ML — Documentation générale (Tâche 7) :** [docs/tache7/README.md](docs/tache7/README.md)
+- **Détection d'anomalies par ML — Guide d'exécution (Tâche 7) :** [final/README.md](final/README.md)
+- **Agent IA et relais d'alertes (dry-run) :** [agent-ia/README.md](agent-ia/README.md)
 
 ## Workflow Git
 
@@ -108,7 +120,7 @@ Démarrez **seulement les VM dont vous avez besoin** (le `router` est toujours n
 | BIND9 (serveurs autoritaires) | `vagrant up router primary secondary` |
 | Unbound, DNSSEC, DoT/DoH | `vagrant up router client resolver primary secondary` |
 | Prometheus | `vagrant up router supervision resolver primary secondary` |
-| ML / agent IA | commencer avec des données simulées sur votre PC |
+| ML (Tâche 7) / Agent IA | exécutables directement en local sur le PC hôte avec Python (sans VM requise pour rejouer les données livrées) |
 | Tests de sécurité | ajouter `vagrant up attacker` |
 | Tout le laboratoire (sauf attacker) | `vagrant up` |
 
@@ -117,9 +129,12 @@ Chaque VM met quelques minutes à démarrer la première fois. Attendez la ligne
 ### 4. Vérifier
 
 ```bash
-vagrant status                  # les VM démarrées doivent être "running"
-bash tests/test-network.sh      # à lancer quand les 6 VM tournent
+vagrant status                     # les VM démarrées doivent être "running"
+bash scripts/test-network.sh       # à lancer quand les 6 VM tournent (Git Bash / Linux)
+bash scripts/test-monitoring.sh    # vérifie Prometheus, exporters et NTP sur les VMs
 ```
+
+*(Sous Windows PowerShell, appeler explicitement Git Bash : `& "C:\Program Files\Git\bin\bash.exe" scripts/test-network.sh`.)*
 
 Le script teste 11 chemins réseau et vérifie le TTL : **64** dans une même zone, **63** quand le paquet traverse le routeur. Résultat attendu : `Result: 11 passed, 0 failed`.
 
@@ -142,9 +157,8 @@ Noms des VM : `router`, `client`, `resolver`, `primary`, `secondary`, `supervisi
 - Trois réseaux isolés (zone-clients, zone-dns, zone-supervision), reliés uniquement par le routeur.
 - Routeur : IP forwarding activé de façon persistante (`/etc/sysctl.d/99-lab-router.conf`).
 - Routes inter-zones réappliquées **à chaque démarrage** de chaque VM (provisioner `run: "always"`) : client, resolver et attacker passent par `10.10.10.1`, primary et secondary par `10.10.20.1`, supervision par `10.10.30.1`.
-- Script de test réseau : `tests/test-network.sh`.
-
-Prévu ensuite : installation des outils communs et synchronisation de l'horloge sur toutes les VM, points de sauvegarde (snapshots), scripts de pannes et de charge, captures de trafic.
+- Synchronisation horaire NTP (`monitoring/setup-ntp.sh`), exporters DNS/système, Prometheus et Grafana.
+- Scripts de test et de collecte : `scripts/test-network.sh`, `scripts/test-bind9.sh`, `scripts/test-monitoring.sh`, `scripts/run_dns_scenario.py`, `scripts/collect_data.py`, `scripts/prepare_ml_dataset.py`.
 
 ### 7. Règles
 
@@ -165,3 +179,84 @@ Prévu ensuite : installation des outils communs et synchronisation de l'horloge
 | Un test réseau échoue | `vagrant ssh <vm> -c "ip route"` pour voir les routes, puis `vagrant provision <vm>` pour les réappliquer |
 | Le box est introuvable au téléchargement | Demander le dossier `~/.vagrant.d/boxes` à un coéquipier (voir l'étape 2) |
 | Chemin du projet avec espaces ou accents | Déplacer le dépôt dans un chemin simple, par exemple `C:\Users\<nom>\DNS-project` |
+
+---
+
+## Pipeline analytique : Supervision (Tâche 6) → ML (Tâche 7) → Agent IA
+
+```text
+[Tâche 6 : VMs + Prometheus]
+  scripts/run_dns_scenario.py + scripts/collect_data.py
+  -> scripts/prepare_ml_dataset.py (CSV normalisé à 12 colonnes, fenêtres de 15 s)
+          |
+          v
+[Tâche 7 : Détection d'anomalies ML]
+  final/src/detect.py (modèle LOF lab : dns_detector_lab_without_memory_usage.joblib)
+  -> final/results/lab_alerts/detections.csv + alerts.json (JSON Schema commun)
+          |
+          v
+[Relais explicite]
+  agent-ia/agent/relay_alerts.py
+  -> validation, déduplication SHA-256 et publication atomique dans agent-ia/alertes/
+  -> journalisation des transferts dans agent-ia/journal/transmission.jsonl
+          |
+          v
+[Agent IA supervisé (dry-run)]
+  agent-ia/agent/agent.py
+  -> contrôle des IPs protégées du lab, propositions selon l'anomalie et le transport (UDP/53, TCP/853, TCP/443)
+  -> validation humaine interactive ([o]ui / [n]on)
+  -> simulation des décisions dans agent-ia/journal/actions.jsonl et archivage dans agent-ia/alertes/traitees/
+```
+
+### Garanties de sécurité et prérequis Python
+
+- **Python `>= 3.10` requis (`Python 3.11+` recommandé).**
+- **Dépendances séparées par module :**
+  - Tâche 7 (ML) : [final/requirements.txt](final/requirements.txt) (`numpy`, `pandas`, `scikit-learn`, `joblib`, `matplotlib`).
+  - Agent IA : [agent-ia/requirements.txt](agent-ia/requirements.txt) (`jsonschema>=4.0`).
+- **Compatibilité du modèle Joblib livré :** le modèle pré-entraîné fourni (`final/models/lab/dns_detector_lab_without_memory_usage.joblib`) a été généré avec **`scikit-learn 1.9.1`**, qui est la version de référence recommandée pour le charger directement.
+- **Fonctionnement exclusivement en `dry-run` :** le mode `dry-run` est le **seul mode opérationnel**. L'option `--real` est volontairement **neutralisée** (`NotImplementedError`), et **aucune action réelle de blocage ou de filtrage réseau** n'est exécutée sur le poste ou sur les VMs.
+
+### Procédure de démonstration rapide
+
+Toutes les commandes ci-dessous s'exécutent depuis la racine du dépôt, sans nécessiter le démarrage des VMs.
+
+#### Activation de l'environnement virtuel selon le terminal
+
+- **Windows PowerShell :** `.\.venv\Scripts\Activate.ps1` *(si l'activation est bloquée par l'ExecutionPolicy, exécuter d'abord : `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`)*
+- **Git Bash sous Windows :** `source .venv/Scripts/activate`
+- **Linux / macOS / WSL :** `source .venv/bin/activate`
+
+#### Exécution de la démonstration (Windows PowerShell)
+
+```powershell
+# 1. Créer l'environnement virtuel et installer les dépendances ML + Agent IA
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r final/requirements.txt -r agent-ia/requirements.txt
+
+# 2. (Optionnel) Vérifier la détection vers un dossier temporaire isolé
+#    Note : final/results/lab_alerts contient déjà les résultats officiels livrés ;
+#    cibler un dossier distinct dans $env:TEMP évite d'écraser alerts.json et detections.csv.
+python final/src/detect.py --model final/models/lab/dns_detector_lab_without_memory_usage.joblib --input final/data/lab/lab_test.csv --out-dir "$env:TEMP\dns_demo_alerts"
+
+# 3. Transmettre une alerte exemple (rapide) vers agent-ia/alertes/
+python agent-ia/agent/relay_alerts.py --source agent-ia/exemples/alerte_flood_sans_ip.json
+# Pour transmettre le lot complet livré des 400 alertes lab : python agent-ia/agent/relay_alerts.py
+
+# 4. Lancer l'Agent IA en mode --once (dry-run avec validation humaine [o]ui / [n]on)
+python agent-ia/agent/agent.py --once
+
+# 5. Observer les journaux et les alertes traitées
+Get-Content agent-ia/journal/transmission.jsonl
+Get-Content agent-ia/journal/actions.jsonl
+Get-ChildItem agent-ia/alertes/traitees
+```
+
+*(Sous Git Bash Windows ou Linux, remplacer `"$env:TEMP\dns_demo_alerts"` par `"/tmp/dns_demo_alerts"`, et `Get-Content` / `Get-ChildItem` par `cat` / `ls`.)*
+
+#### Comportement interactif et déduplication à connaître
+
+- L'exemple `alerte_flood_sans_ip.json` demande **deux validations humaines `[o]ui / [n]on`** (`rate_limit_global` puis `notify_only`), tandis que le traitement du lot complet des `400` alertes peut demander **`424` validations**.
+- Le relais conserve son état de déduplication dans `agent-ia/journal/t7_relay_state.json` : toute alerte déjà relayée est automatiquement ignorée lors d'une nouvelle exécution (`duplicates_skipped`).
+- Pour refaire une démonstration depuis un état initial vierge, utiliser un environnement de démonstration isolé (par ex. options `--dest-dir`, `--state` et `--log` dans un répertoire temporaire) plutôt que supprimer les journaux ou l'état du projet.

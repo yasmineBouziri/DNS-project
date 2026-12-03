@@ -1,0 +1,15 @@
+{
+  "alert_id": "ALR-TEST-UNK-LOW",
+  "timestamp": "2026-11-24T16:10:00Z",
+  "anomaly_type": "unknown",
+  "severity": "low",
+  "score": 0.35,
+  "source_ip": "unknown",
+  "target": "resolver (10.10.10.20)",
+  "transport": "classic",
+  "features": {
+    "qps": 15,
+    "packet_count": 120,
+    "duration_seconds": 10
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "supervision_csv": "/home/vagrant/dns-supervision/data/dns_dataset_prepared.csv",
+  "scenario_csv": "/vagrant/data/client_scenarios_v4.csv",
+  "max_offset_seconds": 1.5,
+  "accepted_rows": 4,
+  "rejected_rows": 0,
+  "matched_windows": [
+    {
+      "timestamp": "2026-11-30 10:35:43.569000+00:00",
+      "client_window": [
+        "2026-11-30 10:35:28.569000+00:00",
+        "2026-11-30 10:35:43.569000+00:00"
+      ],
+      "prom_window": [
+        "2026-11-30 10:35:28.568000+00:00",
+        "2026-11-30 10:35:43.568000+00:00"
+      ],
+      "offset_start_s": 0.001,
+      "offset_end_s": 0.001,
+      "client_query_rate": 3.8,
+      "prom_query_rate": 3.8
+    },
+    {
+      "timestamp": "2026-11-30 10:35:58.569000+00:00",
+      "client_window": [
+        "2026-11-30 10:35:43.569000+00:00",
+        "2026-11-30 10:35:58.569000+00:00"
+      ],
+      "prom_window": [
+        "2026-11-30 10:35:43.568000+00:00",
+        "2026-11-30 10:35:58.568999936+00:00"
+      ],
+      "offset_start_s": 0.001,
+      "offset_end_s": 0.0,
+      "client_query_rate": 3.8667,
+      "prom_query_rate": 3.8664089225685063
+    },
+    {
+      "timestamp": "2026-11-30 10:36:13.569000+00:00",
+      "client_window": [
+        "2026-11-30 10:35:58.569000+00:00",
+        "2026-11-30 10:36:13.569000+00:00"
+      ],
+      "prom_window": [
+        "2026-11-30 10:35:58.568999936+00:00",
+        "2026-11-30 10:36:13.568999936+00:00"
+      ],
+      "offset_start_s": 0.0,
+      "offset_end_s": 0.0,
+      "client_query_rate": 3.8667,
+      "prom_query_rate": 3.8666666666666663
+    },
+    {
+      "timestamp": "2026-11-30 10:36:28.569000+00:00",
+      "client_window": [
+        "2026-11-30 10:36:13.569000+00:00",
+        "2026-11-30 10:36:28.569000+00:00"
+      ],
+      "prom_window": [
+        "2026-11-30 10:36:13.568999936+00:00",
+        "2026-11-30 10:36:28.568999936+00:00"
+      ],
+      "offset_start_s": 0.0,
+      "offset_end_s": 0.0,
+      "client_query_rate": 3.8667,
+      "prom_query_rate": 3.8666666666666663
+    }
+  ],
+  "rejected_details": []
+}

@@ -1,0 +1,16 @@
+{
+  "alert_id": "ALR-TEST-AMP",
+  "timestamp": "2026-11-24T16:10:00Z",
+  "anomaly_type": "amplification",
+  "severity": "high",
+  "score": 0.95,
+  "source_ip": "10.10.10.40",
+  "target": "resolver (10.10.10.20)",
+  "transport": "classic",
+  "features": {
+    "qps": 850,
+    "response_size_avg": 4096,
+    "request_size_avg": 64,
+    "amplification_ratio": 64
+  }
+}

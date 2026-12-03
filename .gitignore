@@ -6,10 +6,23 @@
 *.csr
 *.pcap
 
-# Python
+# DNSSEC : fichiers générés sur les VM (ancre de confiance, zone signée)
+dnssec/generated/
+dot-doh-certificats/pki/ca.crt
+dot-doh-certificats/pki/dns.crt
+
+# Python et environnements virtuels (Task 7 / dev local)
 __pycache__/
 *.py[cod]
+.venv
+.venv/
+.venv-1
 
 # Runtime captures and metadata
 captures/
 data/wireshark_config.json
+
+# Agent IA (environnement virtuel et dossiers runtime)
+agent-ia/.venv/
+agent-ia/alertes/
+agent-ia/journal/

@@ -1,0 +1,15 @@
+{
+  "alert_id": "ALR-TEST-FLOOD-NOIP",
+  "timestamp": "2026-11-24T16:10:00Z",
+  "anomaly_type": "flood",
+  "severity": "high",
+  "score": 0.98,
+  "source_ip": "unknown",
+  "target": "resolver (10.10.10.20)",
+  "transport": "classic",
+  "features": {
+    "qps": 1200,
+    "packet_count": 12000,
+    "duration_seconds": 10
+  }
+}
