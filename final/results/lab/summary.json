@@ -1,0 +1,19 @@
+{
+  "threshold": 4.944042093457045,
+  "test_windows": 1150,
+  "test_normal_windows": 861,
+  "test_anomaly_windows": 289,
+  "skipped_unseen_mode_windows": 0,
+  "skipped_modes": [],
+  "false_positive_rate": 0.0,
+  "precision": 1.0,
+  "recall": 0.7128,
+  "f1": 0.8323,
+  "roc_auc": 0.975,
+  "pr_auc": 0.9507,
+  "synthetic_model_on_lab_test": {
+    "rows": 1150,
+    "false_positive_rate": 1.0,
+    "recall": 1.0
+  }
+}
