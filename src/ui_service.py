@@ -49,7 +49,7 @@ NAV_MODULES: List[Dict[str, Any]] = [
         "endpoint": "dns_classic_page",
         "status": "operational",
         "status_label": "Opérationnel",
-        "description": "Serveurs autoritaires BIND9 (primary/secondary) et zone lab.test.",
+        "description": "Serveurs autoritaires BIND9 (primary/secondary), réplication SOA et requêtes.",
     },
     {
         "id": "automation",
@@ -57,7 +57,7 @@ NAV_MODULES: List[Dict[str, Any]] = [
         "endpoint": "automation_page",
         "status": "operational",
         "status_label": "Opérationnel",
-        "description": "Topologie Vagrant, provisioning et scripts de validation réseau.",
+        "description": "Topologie Vagrant (3 réseaux, 6 VMs + attacker) et contrôles réseau.",
     },
     {
         "id": "unbound",
@@ -70,42 +70,50 @@ NAV_MODULES: List[Dict[str, Any]] = [
     {
         "id": "dnssec",
         "label": "DNSSEC",
-        "endpoint": "upcoming_page",
-        "status": "upcoming",
-        "status_label": "À venir",
-        "description": "Signature des zones et validation DNSSEC (Tâche 4 — non intégrée).",
+        "endpoint": "dnssec_page",
+        "status": "operational",
+        "status_label": "Opérationnel",
+        "description": "Validation cryptographique DNSSEC (DNSKEY, DS, RRSIG) et test d'intégrité.",
     },
     {
         "id": "dot-doh",
         "label": "DoT / DoH",
-        "endpoint": "upcoming_page",
-        "status": "upcoming",
-        "status_label": "À venir",
-        "description": "Chiffrement DNS-over-TLS et DNS-over-HTTPS (non intégré).",
+        "endpoint": "dot_doh_page",
+        "status": "operational",
+        "status_label": "Opérationnel",
+        "description": "Tests DNS classique vs DoT (:853) vs DoH (:443), TLS et comparaisons.",
     },
     {
         "id": "supervision",
         "label": "Supervision",
-        "endpoint": "upcoming_page",
-        "status": "upcoming",
-        "status_label": "À venir",
-        "description": "Prometheus et collecte de métriques sur la VM supervision.",
+        "endpoint": "supervision_page",
+        "status": "operational",
+        "status_label": "Opérationnel",
+        "description": "Prometheus, exporters, Grafana, scénarios Tâche 6 et datasets.",
     },
     {
         "id": "ml-detection",
         "label": "Détection ML",
-        "endpoint": "upcoming_page",
-        "status": "upcoming",
-        "status_label": "À venir",
-        "description": "Détection d'anomalies DNS par apprentissage automatique.",
+        "endpoint": "ml_detection_page",
+        "status": "operational",
+        "status_label": "Opérationnel",
+        "description": "Modèle LOF Tâche 7, exécution detect.py et exploration des alertes.",
     },
     {
         "id": "ai-agent",
         "label": "Agent IA",
-        "endpoint": "upcoming_page",
-        "status": "upcoming",
-        "status_label": "À venir",
-        "description": "Assistant d'analyse automatisée (module séparé).",
+        "endpoint": "ai_agent_page",
+        "status": "operational",
+        "status_label": "Opérationnel",
+        "description": "Relais Tâche 7 et Agent IA supervisé (dry-run strict, validation humaine).",
+    },
+    {
+        "id": "pipeline",
+        "label": "Pipeline E2E",
+        "endpoint": "pipeline_page",
+        "status": "operational",
+        "status_label": "Opérationnel",
+        "description": "Flux complet vérifiable Tâches 1 → 8 : VMs, DNS, Prometheus, ML, Relais, Agent IA.",
     },
     {
         "id": "network-capture",
@@ -365,11 +373,25 @@ _DEFAULT_WINDOWS_WIRESHARK_PATHS = (
 )
 
 
+_ALLOWED_WIRESHARK_NAMES = frozenset({"wireshark.exe", "wireshark"})
+
+
 class WiresharkService:
     """Detect, optionally configure, and launch Wireshark when present."""
 
     def __init__(self, config_path: Path = Path("data") / "wireshark_config.json"):
         self.config_path = config_path
+
+    @staticmethod
+    def is_allowed_executable(candidate: Path) -> bool:
+        """Allow only genuine Wireshark binary names (never scripts or arbitrary tools)."""
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            return False
+        if not resolved.is_file():
+            return False
+        return resolved.name.lower() in _ALLOWED_WIRESHARK_NAMES
 
     def get_configured_path(self) -> Optional[str]:
         env_path = os.environ.get("WIRESHARK_PATH", "").strip()
@@ -394,12 +416,14 @@ class WiresharkService:
         candidate = Path(cleaned)
         if not candidate.is_file():
             raise ValueError(f"Exécutable Wireshark introuvable : {cleaned}")
-        if "wireshark" not in candidate.name.lower():
-            raise ValueError("Le fichier indiqué ne correspond pas à un exécutable Wireshark.")
+        if candidate.name.lower() not in _ALLOWED_WIRESHARK_NAMES:
+            raise ValueError(
+                "Exécutable refusé : seul le binaire Wireshark (Wireshark.exe ou wireshark) est autorisé."
+            )
 
         self.config_path.parent.mkdir(parents=True, exist_ok=True)
         self.config_path.write_text(
-            json.dumps({"wireshark_path": str(candidate)}, indent=2),
+            json.dumps({"wireshark_path": str(candidate.resolve())}, indent=2),
             encoding="utf-8",
         )
         return self.get_status()
@@ -408,18 +432,18 @@ class WiresharkService:
         configured = self.get_configured_path()
         if configured:
             p = Path(configured)
-            if p.is_file():
-                return p
+            if self.is_allowed_executable(p):
+                return p.resolve()
             return None
 
         for candidate in _DEFAULT_WINDOWS_WIRESHARK_PATHS:
-            if candidate.is_file():
+            if self.is_allowed_executable(candidate):
                 return candidate
 
         which_path = shutil.which("wireshark")
         if which_path:
             p = Path(which_path)
-            if p.is_file():
+            if self.is_allowed_executable(p):
                 return p
         return None
 
@@ -434,11 +458,17 @@ class WiresharkService:
                 "message": f"Wireshark détecté ({exe}).",
             }
         if configured:
-            msg = (
-                f"Le chemin configuré ({configured}) est introuvable. "
-                "Téléchargez les fichiers PCAP pour les analyser sur votre poste "
-                "ou corrigez le chemin vers Wireshark.exe."
-            )
+            if Path(configured).is_file() and Path(configured).name.lower() not in _ALLOWED_WIRESHARK_NAMES:
+                msg = (
+                    f"Le chemin configuré ({configured}) a été bloqué par sécurité : "
+                    "seul Wireshark.exe ou wireshark est autorisé."
+                )
+            else:
+                msg = (
+                    f"Le chemin configuré ({configured}) est introuvable. "
+                    "Téléchargez les fichiers PCAP pour les analyser sur votre poste "
+                    "ou corrigez le chemin vers Wireshark.exe."
+                )
         else:
             msg = (
                 "Wireshark n'est pas détecté sur cette machine Windows. "
@@ -454,11 +484,13 @@ class WiresharkService:
 
     def open_pcap(self, pcap_path: Path) -> str:
         exe = self.resolve_executable()
-        if not exe:
+        if not exe or not self.is_allowed_executable(exe):
             raise RuntimeError(self.get_status()["message"])
+        if pcap_path.suffix.lower() != ".pcap":
+            raise ValueError("Seuls les fichiers .pcap peuvent être ouverts dans Wireshark.")
         if not pcap_path.is_file():
             raise FileNotFoundError(f"Fichier PCAP introuvable : {pcap_path}")
-        subprocess.Popen([str(exe), str(pcap_path)])
+        subprocess.Popen([str(exe), str(pcap_path.resolve())])
         return str(exe)
 
 
@@ -467,13 +499,13 @@ class WiresharkService:
 # ===================================================================
 
 LAB_TOPOLOGY = [
-    {"vm": "router", "zone": "toutes", "ip": "10.10.10.1 / 10.10.20.1 / 10.10.30.1", "role": "Routage inter-zones (IP forwarding)"},
-    {"vm": "client", "zone": "zone-clients", "ip": "10.10.10.10", "role": "Émission des requêtes DNS & capture TShark"},
-    {"vm": "resolver", "zone": "zone-clients", "ip": "10.10.10.20", "role": "Résolveur Unbound & capture TShark"},
-    {"vm": "primary", "zone": "zone-dns", "ip": "10.10.20.30", "role": "Serveur BIND9 autoritaire principal (lab.test)"},
-    {"vm": "secondary", "zone": "zone-dns", "ip": "10.10.20.31", "role": "Serveur BIND9 autoritaire secondaire"},
-    {"vm": "supervision", "zone": "zone-supervision", "ip": "10.10.30.50", "role": "Supervision (à venir)"},
-    {"vm": "attacker", "zone": "zone-clients", "ip": "10.10.10.40", "role": "Tests de sécurité isolés (autostart: false)"},
+    {"vm": "router", "zone": "toutes", "ip": "10.10.10.1 / 10.10.20.1 / 10.10.30.1", "role": "Routage inter-zones (IP forwarding)", "core": True},
+    {"vm": "client", "zone": "zone-clients", "ip": "10.10.10.10", "role": "Émission DNS, DoT/DoH (kdig) & capture TShark", "core": True},
+    {"vm": "resolver", "zone": "zone-clients", "ip": "10.10.10.20", "role": "Unbound (DNS/DNSSEC/DoT/DoH) & capture TShark", "core": True},
+    {"vm": "primary", "zone": "zone-dns", "ip": "10.10.20.30", "role": "Serveur BIND9 primaire & signature DNSSEC", "core": True},
+    {"vm": "secondary", "zone": "zone-dns", "ip": "10.10.20.31", "role": "Serveur BIND9 secondaire (réplication zone)", "core": True},
+    {"vm": "supervision", "zone": "zone-supervision", "ip": "10.10.30.50", "role": "Prometheus (:9090), Grafana (:3000) & Collecte", "core": True},
+    {"vm": "attacker", "zone": "zone-clients", "ip": "10.10.10.40", "role": "Tests de sécurité isolés (optionnelle, autostart: false)", "core": False},
 ]
 
 
@@ -484,8 +516,78 @@ def read_repo_file_safe(rel_path: str) -> Optional[str]:
     return None
 
 
-def check_vagrant_statuses(timeout: int = 20) -> Dict[str, Any]:
-    """Query ``vagrant status --machine-readable`` without modifying VMs."""
+def _check_vbox_fallback(base_dir: Optional[Path] = None) -> Optional[Dict[str, str]]:
+    """Fast fallback reading `.vagrant/machines/<vm>/virtualbox/id` + `VBoxManage list runningvms`."""
+    root = base_dir or Path(__file__).resolve().parent.parent
+    machines_dir = root / ".vagrant" / "machines"
+    if not machines_dir.is_dir():
+        return None
+    vbox_bin = shutil.which("VBoxManage")
+    if not vbox_bin:
+        for candidate in (
+            Path(r"C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"),
+            Path(r"C:\Program Files (x86)\Oracle\VirtualBox\VBoxManage.exe"),
+        ):
+            if candidate.is_file():
+                vbox_bin = str(candidate)
+                break
+    if not vbox_bin:
+        return None
+
+    try:
+        running_proc = subprocess.run([vbox_bin, "list", "runningvms"], capture_output=True, text=True, timeout=10, check=False)
+        all_proc = subprocess.run([vbox_bin, "list", "vms"], capture_output=True, text=True, timeout=10, check=False)
+    except (subprocess.SubprocessError, OSError):
+        return None
+    if running_proc.returncode != 0 or all_proc.returncode != 0:
+        return None
+
+    running_ids = set(re.findall(r"\{([0-9a-fA-F-]+)\}", running_proc.stdout))
+    all_ids = set(re.findall(r"\{([0-9a-fA-F-]+)\}", all_proc.stdout))
+    vms: Dict[str, str] = {}
+    for entry in LAB_TOPOLOGY:
+        vm = entry["vm"]
+        id_file = machines_dir / vm / "virtualbox" / "id"
+        if not id_file.is_file():
+            vms[vm] = "not_created"
+            continue
+        vm_uuid = id_file.read_text(encoding="utf-8", errors="ignore").strip()
+        if vm_uuid in running_ids:
+            vms[vm] = "running"
+        elif vm_uuid in all_ids:
+            # Distinguish paused/saved/aborted from poweroff accurately
+            state = "poweroff"
+            try:
+                info = subprocess.run(
+                    [vbox_bin, "showvminfo", vm_uuid, "--machinereadable"],
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    check=False,
+                )
+                if info.returncode == 0:
+                    m = re.search(r'^VMState="([^"]+)"', info.stdout, re.MULTILINE)
+                    if m:
+                        state = m.group(1)
+            except (subprocess.SubprocessError, OSError):
+                pass
+            vms[vm] = state
+        else:
+            vms[vm] = "not_created"
+    return vms
+
+
+def check_vagrant_statuses(timeout: int = 45) -> Dict[str, Any]:
+    """Return VM states fast via VBoxManage when available, else ``vagrant status``."""
+    fb = _check_vbox_fallback()
+    if fb is not None:
+        return {
+            "ok": True,
+            "vms": fb,
+            "checked_at": datetime.now().isoformat(),
+            "source": "vboxmanage_fast",
+        }
+
     try:
         proc = subprocess.run(
             ["vagrant", "status", "--machine-readable"],
@@ -643,6 +745,10 @@ class LabStatusCache:
             self._checked_at = datetime.now().isoformat()
 
         vms_map = vms_res.get("vms") if vms_res.get("ok") else None
+        if vms_map:
+            running_vms = [name for name, st in vms_map.items() if st == "running"]
+            if running_vms:
+                vm_service.prefetch_ssh_configs(running_vms)
         svc_res = check_dns_services_status(vms_state=vms_map)
         now_iso = datetime.now().isoformat()
         with self._lock:

@@ -32,6 +32,37 @@
     return { ok: resp.ok, status: resp.status, data };
   }
 
+  window.DnsConsole = {
+    el,
+    makePill,
+    clearChildren,
+    fetchJson,
+  };
+
+  // ------------------------------------------------------------------
+  // Light / Dark Theme Toggle
+  // ------------------------------------------------------------------
+  const btnThemeToggle = document.getElementById("btnThemeToggle");
+  function syncThemeBtn() {
+    if (!btnThemeToggle) return;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    btnThemeToggle.textContent = isLight ? "Mode sombre" : "Mode clair";
+  }
+  syncThemeBtn();
+  if (btnThemeToggle) {
+    btnThemeToggle.addEventListener("click", () => {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      if (isLight) {
+        document.documentElement.removeAttribute("data-theme");
+        try { localStorage.setItem("dns_console_theme", "dark"); } catch (_e) {}
+      } else {
+        document.documentElement.setAttribute("data-theme", "light");
+        try { localStorage.setItem("dns_console_theme", "light"); } catch (_e) {}
+      }
+      syncThemeBtn();
+    });
+  }
+
   // ------------------------------------------------------------------
   // Mobile Sidebar
   // ------------------------------------------------------------------
@@ -71,6 +102,19 @@
       }
     });
   });
+
+  document.querySelectorAll("[data-cap-filter]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const filterInput = document.getElementById("captureFilter");
+      if (filterInput) filterInput.value = chip.getAttribute("data-cap-filter");
+    });
+  });
+
+  const capFilterField = document.getElementById("captureFilter");
+  if (capFilterField) {
+    const urlFilter = new URLSearchParams(window.location.search).get("filter");
+    if (urlFilter) capFilterField.value = urlFilter;
+  }
 
   // ------------------------------------------------------------------
   // Automatic Lab Overview Sync (VMs + DNS Services)
@@ -343,8 +387,9 @@
           const recEl = stage.querySelector('[data-qres="records"]');
 
           if (statusEl) {
+            const dnsCode = payload.dns_status ? " (" + payload.dns_status + ")" : "";
             statusEl.className = "pill " + (success ? "pill-ok" : "pill-err");
-            statusEl.textContent = success ? "Succès" : "Erreur";
+            statusEl.textContent = (success ? "Succès" : "Erreur") + dnsCode;
           }
           if (domEl) domEl.textContent = payload.domain || domain;
           if (rtEl) rtEl.textContent = payload.rdtype || rdtype;

@@ -40,6 +40,20 @@ from typing import Dict, Tuple, Optional
 from vm_service import vm_service
 
 DEFAULT_TSHARK_FILTER = ""
+_SAFE_IFACE_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,32}$")
+_SAFE_TEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_SAFE_BPF_RE = re.compile(r"^[A-Za-z0-9 .:_/()-]{0,128}$")
+_ALLOWED_ROLES = frozenset({"client", "resolver"})
+
+
+def validate_capture_filter(capture_filter: str) -> str:
+    """Validate a BPF capture filter to prevent shell or TShark flag injection."""
+    cleaned = (capture_filter or "").strip()
+    if not cleaned:
+        return ""
+    if cleaned.startswith("-") or not _SAFE_BPF_RE.match(cleaned):
+        raise ValueError(f"Filtre de capture TShark non autorisé : {capture_filter!r}")
+    return cleaned
 
 # Map VM names to the internal networks they participate in, based on the
 # Vagrantfile topology.  Each VM's private_network interface is on a
@@ -94,6 +108,8 @@ class CaptureService:
         should exit with code 0 (or 1 if no packets arrive, but the command itself
         must be executable).  Any non‑zero exit code is considered a failure.
         """
+        if not iface or not _SAFE_IFACE_RE.match(iface):
+            raise RuntimeError(f"Invalid network interface name: {iface!r}")
         # Verify interface presence via ``ip link``
         try:
             vm_service.run(vm, f"ip -o link show {shlex.quote(iface)}")
@@ -198,10 +214,18 @@ class CaptureService:
         Returns ``(pid, remote_pcap_path)``. The caller should store this in the
         session dictionary returned by ``prepare_captures``.
         """
+        if not _SAFE_TEST_ID_RE.match(test_id or ""):
+            raise RuntimeError(f"Invalid test_id: {test_id!r}")
+        if role not in _ALLOWED_ROLES:
+            raise RuntimeError(f"Invalid capture role: {role!r}")
+        if not iface or not _SAFE_IFACE_RE.match(iface):
+            raise RuntimeError(f"Invalid network interface: {iface!r}")
+        safe_filter = validate_capture_filter(capture_filter)
+
         remote_pcap = self._build_remote_pcap_path(test_id, role)
         # Build the tshark command – redirect output to the temporary pcap file.
         # ``-w`` writes the capture, ``-f`` applies an optional BPF filter.
-        filter_opt = f"-f {shlex.quote(capture_filter)}" if capture_filter else ""
+        filter_opt = f"-f {shlex.quote(safe_filter)}" if safe_filter else ""
         cmd = (
             f"tshark -i {shlex.quote(iface)} {filter_opt} -w {shlex.quote(remote_pcap)}"
         )

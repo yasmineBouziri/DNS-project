@@ -17,8 +17,8 @@
     "unique_domain_ratio",
     "cpu_usage"
   ],
-  "threshold": 0.5712112609709918,
-  "threshold_quantile": 0.975,
+  "threshold": 1.5750008376825462,
+  "threshold_quantile": 1.0,
   "training_rows": 1200,
   "calibration_rows": 460,
   "training_modes": [

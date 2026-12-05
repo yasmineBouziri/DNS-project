@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}DoT / DoH — DNS Console{% endblock %}
+{% block page_title %}DoT / DoH{% endblock %}
+{% block page_subtitle %}Comparaison DNS classique (:53), DNS-over-TLS (:853) et DNS-over-HTTPS (:443){% endblock %}
+
+{% block topbar_actions %}
+  <span class="sync-stamp mono" id="dotDohSyncStamp">Non vérifié</span>
+  <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshDotDoh">Actualiser</button>
+{% endblock %}
+
+{% block content %}
+<details class="pedago-box">
+  <summary>Comprendre DoT, DoH, certificat CA et benchmark (Tâche 5)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>Classique (:53) vs DoT (:853) vs DoH (:443)</strong>
+      <strong>Classique (UDP/53)</strong> envoie le nom de domaine en clair. <strong>DoT (TLS/853)</strong> chiffre la requête dans un tunnel TLS. <strong>DoH (HTTPS/443)</strong> l'encapsule dans du trafic HTTPS (HTTP/2).
+    </div>
+    <div class="pedago-item">
+      <strong>Paramètres : Type &amp; Vérification CA</strong>
+      <strong>Type</strong> : <code>A</code> (IPv4), <code>AAAA</code> (IPv6), <code>TXT</code>, <code>MX</code>. <strong>Vérifier le certificat (ca.crt)</strong> contrôle que le serveur est bien <code>resolver.lab.test</code> ; décochée, l'option prouve le rejet TLS attendu si le certificat n'est pas approuvé.
+    </div>
+    <div class="pedago-item">
+      <strong>Nombre de requêtes (Benchmark) &amp; Capture</strong>
+      Envoie N requêtes sur chaque protocole pour mesurer la latence (<code>min</code>, <code>moy</code>, <code>max</code>) ; le tunnel TLS ajoute un léger surcoût au profit de la confidentialité (vérifiable dans <a href="{{ url_for('network_capture_page') }}?filter=port%2053%20or%20port%20853%20or%20port%20443" class="cyan">Network Capture</a>).
+    </div>
+  </div>
+</details>
+
+<!-- État réel du résolveur DoT / DoH et certificat public -->
+<section class="metrics-strip">
+  <div class="metric-tile">
+    <div class="metric-head"><span>Port 53 (Classique)</span><span class="pill pill-neutral" id="port53Pill">—</span></div>
+    <div class="metric-num mono">UDP / TCP 53</div>
+    <div class="metric-foot">DNS en clair vers Unbound</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Port 853 (DoT)</span><span class="pill pill-neutral" id="port853Pill">—</span></div>
+    <div class="metric-num mono">TLS 1.3 · 853</div>
+    <div class="metric-foot">DNS-over-TLS natif Unbound</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Port 443 (DoH)</span><span class="pill pill-neutral" id="port443Pill">—</span></div>
+    <div class="metric-num mono">HTTP/2 · 443</div>
+    <div class="metric-foot">Endpoint <code>/dns-query</code></div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Certificat serveur</span><span class="pill pill-neutral" id="certStatusPill">—</span></div>
+    <div class="metric-num metric-num-sm mono" id="certSubjectText">resolver.lab.test</div>
+    <div class="metric-foot mono" id="certDatesText">Métadonnées publiques X.509</div>
+  </div>
+</section>
+
+<div id="dotDohErrorBox" class="banner-error hidden"></div>
+
+<!-- Informations certificat public (jamais de clé privée) -->
+<section class="panel panel-compact">
+  <div class="panel-head">
+    <div>
+      <h2>Certificat TLS public (PKI interne)</h2>
+      <p class="panel-sub">Informations publiques X.509 du résolveur <code>10.10.10.20</code> — aucune clé privée n'est lue ni exposée</p>
+    </div>
+  </div>
+  <div class="cert-grid mono" id="certDetailsGrid">Chargement…</div>
+</section>
+
+<!-- Tests en direct depuis client via kdig -->
+<section class="panel panel-highlight">
+  <div class="panel-head">
+    <div>
+      <h2>Tester en direct DNS classique vs DoT vs DoH</h2>
+      <p class="panel-sub">Exécution réelle avec <code>kdig</code> depuis la VM <code>client</code> vers <code>10.10.10.20</code> (badge <strong>Mesure en direct</strong>)</p>
+    </div>
+  </div>
+  <form id="dotDohTestForm" class="command-form">
+    <div class="cmd-grid">
+      <div class="field field-grow">
+        <label for="dotDohDomain">Domaine</label>
+        <input type="text" id="dotDohDomain" name="domain" value="www.lab.test" required>
+      </div>
+      <div class="field">
+        <label for="dotDohRdtype">Type DNS</label>
+        <select id="dotDohRdtype" name="rdtype">
+          {% for rt in supported_rdtypes %}
+            <option value="{{ rt }}" {% if rt == 'A' %}selected{% endif %}>{{ rt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="checkbox-label">
+          <input type="checkbox" id="dotDohVerifyCa" checked>
+          <span>Vérifier CA interne (<code>ca.crt</code>)</span>
+        </label>
+      </div>
+      <div class="field field-btn">
+        <button type="submit" class="btn btn-primary" id="btnRunDotDohTest">Tester les 3 protocoles</button>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('network_capture_page') }}?filter=port%2053%20or%20port%20853%20or%20port%20443">Capturer (PCAP / Wireshark)</a>
+      </div>
+    </div>
+  </form>
+
+  <div id="dotDohLiveResults" class="capture-pair-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1rem;"></div>
+</section>
+
+<!-- Mini-benchmark en direct + Comparaison graphique -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Comparaison graphique des latences — Mesures en direct vs Historique enregistré</h2>
+      <p class="panel-sub">Séparation explicite entre les nouvelles mesures exécutées depuis l'interface et les mesures historiques archivées</p>
+    </div>
+    <form id="dotDohBenchForm" class="inline-actions">
+      <input type="text" id="benchDomain" value="www.lab.test" style="width:150px;" aria-label="Domaine benchmark">
+      <select id="benchCount" aria-label="Nombre de requêtes">
+        <option value="5">5 req / proto</option>
+        <option value="8" selected>8 req / proto</option>
+        <option value="12">12 req / proto</option>
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm" id="btnRunDotDohBench">Lancer benchmark en direct</button>
+    </form>
+  </div>
+
+  <div class="split-2">
+    <div class="sub-panel">
+      <div class="panel-head">
+        <h3>Nouvelles mesures en direct <span class="pill pill-run">En direct</span></h3>
+      </div>
+      <div id="liveBenchChart" class="chart-box">
+        <div class="empty-panel">Lancez un test ou un benchmark en direct pour tracer les latences réelles.</div>
+      </div>
+    </div>
+
+    <div class="sub-panel">
+      <div class="panel-head">
+        <h3>Mesures historiques enregistrées <span class="pill pill-neutral">Archive CSV</span></h3>
+      </div>
+      <p class="panel-sub" id="histDotDohNote">Chargement des mesures historiques…</p>
+      <div id="histBenchChart" class="chart-box" style="margin-top:0.6rem;"></div>
+      <div id="histCpuTable" class="table-wrap" style="margin-top:0.8rem;"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}DNSSEC — DNS Console{% endblock %}
+{% block page_title %}DNSSEC{% endblock %}
+{% block page_subtitle %}Signature de la zone lab.test (ECDSAP256SHA256) et validation cryptographique Unbound{% endblock %}
+
+{% block topbar_actions %}
+  <span class="sync-stamp mono" id="dnssecSyncStamp">Non vérifié</span>
+  <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshDnssec">Actualiser l'état DNSSEC</button>
+{% endblock %}
+
+{% block content %}
+<details class="pedago-box">
+  <summary>Comprendre DNSSEC et les options de test (AD, +cd, DNSKEY, altération) (Tâche 4)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>Pourquoi DNSSEC est nécessaire ?</strong>
+      Sans DNSSEC, un attaquant peut falsifier une réponse DNS. BIND9 signe chaque enregistrement (<code>RRSIG</code>) et Unbound vérifie cette signature grâce à la clé publique <code>DNSKEY</code> et à l'ancre de confiance <code>DS</code>.
+    </div>
+    <div class="pedago-item">
+      <strong>Options du formulaire (Type, +cd, RRSIG)</strong>
+      <strong>Type</strong> : <code>A</code> (IPv4), <code>AAAA</code> (IPv6), <code>DNSKEY</code> (clé publique de la zone), <code>TXT</code>, <code>MX</code>. <strong>Case <code>+cd</code></strong> (<em>Checking Disabled</em>) : désactive la vérification DNSSEC pour prouver que la fausse IP passerait sans protection.
+    </div>
+    <div class="pedago-item">
+      <strong>Altérer (break) vs Restaurer</strong>
+      <code>Simuler altération</code> injecte une fausse IP sans signature valide : Unbound rejette alors la réponse (<code>SERVFAIL</code>). <code>Restaurer la zone</code> rétablit le statut normal <code>NOERROR + AD</code> (<em>Authenticated Data</em>).
+    </div>
+  </div>
+</details>
+
+<!-- Indicateurs d'état réel DNSSEC -->
+<section class="metrics-strip">
+  <div class="metric-tile">
+    <div class="metric-head"><span>Zone signée (Primary)</span><span class="pill pill-neutral" id="dnssecPrimaryPill">Non vérifié</span></div>
+    <div class="metric-num metric-num-sm mono" id="dnssecVerifyText">—</div>
+    <div class="metric-foot">Vérification via <code>dnssec-verify</code> &amp; RRSIG</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Réplication signée (Secondary)</span><span class="pill pill-neutral" id="dnssecSecondaryPill">Non vérifié</span></div>
+    <div class="metric-num metric-num-sm mono" id="dnssecSecondaryText">—</div>
+    <div class="metric-foot">Transfert de zone signée vers 10.10.20.31</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Validation Unbound</span><span class="pill pill-neutral" id="dnssecResolverPill">Non vérifié</span></div>
+    <div class="metric-num metric-num-sm mono" id="dnssecResolverText">—</div>
+    <div class="metric-foot">Ancre DS &amp; durcissement DNSSEC</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Intégrité zone active</span><span class="pill pill-neutral" id="dnssecTamperPill">Non vérifié</span></div>
+    <div class="metric-num metric-num-sm mono" id="dnssecTamperText">—</div>
+    <div class="metric-foot">Détection d'altération simulée</div>
+  </div>
+</section>
+
+<div id="dnssecErrorBox" class="banner-error hidden"></div>
+
+<!-- Clés DNSKEY, Ancre DS et Signatures RRSIG -->
+<section class="split-2">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Clés DNSKEY &amp; Ancre de confiance DS</h2>
+        <p class="panel-sub">Clés publiques publiées par BIND9 Primary (les clés privées restent isolées sur le serveur)</p>
+      </div>
+    </div>
+    <div id="dnssecKeysBox" class="stack-list">
+      <div class="empty-panel">Chargement des clés DNSKEY…</div>
+    </div>
+    <div class="sub-block">
+      <div class="telem-label">Ancre DS (trust-anchor-file)</div>
+      <pre class="code-box mono" id="dnssecDsBox">—</pre>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Signatures RRSIG observées</h2>
+        <p class="panel-sub">Signatures sur <code>www.lab.test</code> côté Primary et Secondary</p>
+      </div>
+    </div>
+    <div class="stack-list">
+      <div>
+        <div class="telem-label">Primary (10.10.20.30)</div>
+        <pre class="code-box mono" id="dnssecPrimaryRrsig">—</pre>
+      </div>
+      <div>
+        <div class="telem-label">Secondary (10.10.20.31)</div>
+        <pre class="code-box mono" id="dnssecSecondaryRrsig">—</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Test de validation DNSSEC depuis client -->
+<section class="panel panel-highlight">
+  <div class="panel-head">
+    <div>
+      <h2>Tester la validation DNSSEC en direct</h2>
+      <p class="panel-sub">Exécute <code>dig @10.10.10.20 +dnssec</code> (ou <code>+cd</code>) depuis la VM <code>client</code></p>
+    </div>
+    <div class="quick-domain-chips">
+      <button type="button" class="chip-btn dnssec-chip" data-dom="www.lab.test" data-type="A" data-cd="0">www.lab.test (valide)</button>
+      <button type="button" class="chip-btn dnssec-chip" data-dom="nexistepas.lab.test" data-type="A" data-cd="0">nexistepas.lab.test (NSEC)</button>
+      <button type="button" class="chip-btn dnssec-chip" data-dom="lab.test" data-type="DNSKEY" data-cd="0">lab.test (DNSKEY)</button>
+      <button type="button" class="chip-btn dnssec-chip" data-dom="www.lab.test" data-type="A" data-cd="1">www.lab.test (+cd)</button>
+    </div>
+  </div>
+
+  <form id="dnssecQueryForm" class="command-form">
+    <div class="cmd-grid">
+      <div class="field field-grow">
+        <label for="dnssecDomain">Domaine</label>
+        <input type="text" id="dnssecDomain" name="domain" value="www.lab.test" required>
+      </div>
+      <div class="field">
+        <label for="dnssecRdtype">Type DNS</label>
+        <select id="dnssecRdtype" name="rdtype">
+          {% for rt in supported_rdtypes %}
+            <option value="{{ rt }}" {% if rt == 'A' %}selected{% endif %}>{{ rt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="checkbox-label">
+          <input type="checkbox" id="dnssecCdToggle" name="check_disabled">
+          <span>Désactiver validation (<code>+cd</code>)</span>
+        </label>
+      </div>
+      <div class="field field-btn">
+        <button type="submit" class="btn btn-primary" id="btnRunDnssecQuery">Tester DNSSEC</button>
+      </div>
+    </div>
+  </form>
+
+  <div id="dnssecQueryResult" class="query-result-stage hidden">
+    <div class="result-banner">
+      <div class="result-main">
+        <span class="pill" id="dnssecOutcomePill"></span>
+        <strong class="mono" id="dnssecResDomain"></strong>
+        <span class="pill pill-neutral mono" id="dnssecResStatus"></span>
+        <span class="pill pill-neutral mono" id="dnssecResFlags"></span>
+      </div>
+      <div class="result-latency">
+        <span class="latency-val mono" id="dnssecResLatency"></span>
+      </div>
+    </div>
+    <p class="panel-sub" id="dnssecOutcomeExplain"></p>
+    <div class="split-2" style="margin-top:0.75rem;">
+      <div>
+        <div class="telem-label">Réponses DNS</div>
+        <pre class="code-box mono" id="dnssecResAnswers">—</pre>
+      </div>
+      <div>
+        <div class="telem-label">RRSIG / NSEC</div>
+        <pre class="code-box mono" id="dnssecResSigs">—</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Scénario contrôlé de falsification (avec confirmation explicite) -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Test de résistance à la falsification de zone</h2>
+      <p class="panel-sub">Réutilise le script de laboratoire (<code>03-tamper-zone.sh</code>) sur <code>primary</code> — aucune modification sans confirmation explicite</p>
+    </div>
+    <div class="panel-actions">
+      <button type="button" class="btn btn-danger-outline btn-sm" id="btnDnssecBreak">Simuler altération (break)</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnDnssecRestore">Restaurer la zone (restore)</button>
+    </div>
+  </div>
+  <div class="banner-warn">
+    <strong>Attention :</strong> l'action <em>Simuler altération</em> modifie temporairement l'adresse de <code>www.lab.test</code> vers <code>10.10.10.40</code> sans re-signer la zone afin de prouver le rejet <code>SERVFAIL</code> par Unbound. Pensez à restaurer la zone ensuite.
+  </div>
+  <div id="dnssecTamperResult" class="banner-info hidden" style="margin-top:0.75rem;"></div>
+</section>
+{% endblock %}

@@ -68,10 +68,15 @@ The same method was retrained on real data from the Vagrant lab, without
 
 *(Equivalent from inside `final/`: `python src/prepare_lab_data.py`, `python src/train_lab_model.py --without memory_usage`, `python src/detect.py --model models/lab/dns_detector_lab_without_memory_usage.joblib --input data/lab/lab_test.csv --out-dir results/lab_alerts`, `python src/evaluate_lab_alerts.py`.)*
 
-| Recall | Precision | False-alarm rate | Failure runs detected | Alerts valid against the Task 8 schema |
+| Recall | Precision | False-alarm rate | Failure runs detected | Archived alerts (`results/lab_alerts/`) |
 |---:|---:|---:|---:|---:|
-| 92.4% | 66.7% | 15.4% | 21 of 21 | 400 of 400 |
+| 86.5% | 93.6% | 1.97% | 20 of 21 | 400 (archived Dec 2 baseline) |
 
 Only classic DNS with DNSSEC off is fully validated; DoH with DNSSEC on is
 preliminary and the other modes are exploratory. Details, results and
 limitations: [../docs/tache7/lab_adaptation.md](../docs/tache7/lab_adaptation.md).
+
+## Web Console Integration (`/ml-detection` & `/pipeline`)
+
+- The graphical console loads `final/models/lab/dns_detector_lab_without_memory_usage.joblib` **without retraining**, checks `scikit-learn` version parity (`1.9.1`), validates input CSV columns and missing values via `final/src/validate_data.py`, and executes `final/src/detect.py` into isolated output folders (never overwriting `final/results/lab_alerts/`).
+- Live Prometheus + client scenario campaigns prepared via `scripts/prepare_ml_dataset.py` appear under `live:<campaign_id>` alongside the archived historical datasets.

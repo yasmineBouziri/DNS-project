@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}DNS Lab — Console de supervision{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("dns_console_theme");
+        if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div class="console-shell">
@@ -52,6 +60,8 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M4.9 6.9l2.8 2.8M16.3 14.3l2.8 2.8M3 12h4M17 12h4M4.9 17.1l2.8-2.8M16.3 9.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>
               {% elif mod.id == 'ai-agent' %}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M5 19h14"/></svg>
+              {% elif mod.id == 'pipeline' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h6M14 7h6M4 17h6M14 17h6"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="17" r="2"/><path d="M12 9v6"/></svg>
               {% else %}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
               {% endif %}
@@ -88,6 +98,7 @@
           </div>
         </div>
         <div class="topbar-meta">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnThemeToggle" title="Basculer mode clair / sombre">Mode clair</button>
           <span class="zone-chip"><i class="dot dot-cyan"></i>Zone <span class="mono">lab.test</span></span>
           {% block topbar_actions %}{% endblock %}
         </div>
@@ -100,6 +111,7 @@
   </div>
 
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/modules.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

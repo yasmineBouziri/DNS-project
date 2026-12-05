@@ -1,0 +1,5 @@
+Flask>=3.0,<4.0
+PyYAML>=6.0
+pytest>=8.0
+-r final/requirements.txt
+-r agent-ia/requirements.txt

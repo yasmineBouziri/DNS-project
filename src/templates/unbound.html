@@ -13,6 +13,24 @@
 {% block content %}
 <div data-lab-auto="1"></div>
 
+<details class="pedago-box">
+  <summary>Comprendre le résolveur Unbound, le cache et les types DNS (Tâche 3)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>À quoi sert Unbound ?</strong>
+      C'est le résolveur récursif (<code>10.10.10.20</code>) : il reçoit la demande du client sur les ports <code>53</code> (DNS), <code>853</code> (DoT) ou <code>443</code> (DoH), interroge BIND9 (<code>10.10.20.30/31</code>) si besoin et valide DNSSEC.
+    </div>
+    <div class="pedago-item">
+      <strong>Paramètres de test (Domaine, Type, Cache)</strong>
+      <strong>Domaine</strong> : nom à résoudre (ex. <code>www.lab.test</code>). <strong>Type</strong> : <code>A</code> (IPv4), <code>AAAA</code> (IPv6), <code>MX</code> (mail), <code>NS</code> (serveurs DNS), <code>TXT</code> (texte), <code>DNSKEY</code> (clé DNSSEC). <strong>Vider cache</strong> remet les hits à zéro pour observer le gain du 2e appel.
+    </div>
+    <div class="pedago-item">
+      <strong>Codes de réponse DNS</strong>
+      <code>NOERROR</code> = domaine trouvé · <code>NXDOMAIN</code> = domaine inexistant · <code>SERVFAIL</code> = erreur serveur ou rejet DNSSEC · <code>TIMEOUT</code> = aucune réponse reçue.
+    </div>
+  </div>
+</details>
+
 <!-- Indicateurs synthétiques du résolveur -->
 {% set rsvc = lab_status.services.get('resolver') %}
 <section class="metrics-strip metrics-strip-3" data-service-card="resolver">
@@ -34,19 +52,24 @@
   </div>
   <div class="metric-tile">
     <div class="metric-head">
-      <span>Interface d'écoute</span>
+      <span>Interfaces &amp; Ports</span>
       <span class="pill pill-ok">zone-clients</span>
     </div>
-    <div class="metric-num mono">10.10.10.20:53</div>
-    <div class="metric-foot">Accessible depuis le sous-réseau <code>10.10.10.0/24</code></div>
+    <div class="metric-num mono">10.10.10.20</div>
+    <div class="metric-foot mono" id="unboundPortsLine">53 (DNS) · 853 (DoT) · 443 (DoH)</div>
   </div>
   <div class="metric-tile">
     <div class="metric-head">
-      <span>Transfert zone locale</span>
-      <span class="pill pill-neutral">lab.test</span>
+      <span>Contrôle Unbound</span>
+      <span class="pill pill-neutral" id="unboundCtrlBadge">Prêt</span>
     </div>
-    <div class="metric-num mono">→ 10.10.20.30</div>
-    <div class="metric-foot">Forwarding vers BIND9 Primary (zone-dns)</div>
+    <div class="inline-actions" style="margin-top:0.35rem;">
+      <button type="button" class="btn btn-secondary btn-sm" id="btnUnboundInspect">Statut</button>
+      <button type="button" class="btn btn-ghost btn-sm btn-dns-ctrl" data-ctrl-target="resolver" data-ctrl-action="flush_cache">Vider cache</button>
+      <button type="button" class="btn btn-ghost btn-sm btn-dns-ctrl" data-ctrl-target="resolver" data-ctrl-action="reload">Recharger</button>
+      <button type="button" class="btn btn-ghost btn-sm btn-dns-ctrl" data-ctrl-target="resolver" data-ctrl-action="restart">Redémarrer</button>
+    </div>
+    <div class="metric-foot mono" id="unboundCtrlOutput">Forwarding autoritaire → 10.10.20.30</div>
   </div>
 </section>
 

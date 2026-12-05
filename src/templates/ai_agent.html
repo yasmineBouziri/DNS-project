@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Agent IA (Dry-Run) — DNS Console{% endblock %}
+{% block page_title %}Agent IA — Réponse supervisée{% endblock %}
+{% block page_subtitle %}Relais Tâche 7, propositions contextualisées, validation humaine obligatoire et journaux dry-run{% endblock %}
+
+{% block topbar_actions %}
+  <span class="pill pill-ok">MODE DRY-RUN STRICT</span>
+  <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshAgentIa">Actualiser</button>
+{% endblock %}
+
+{% block content %}
+<details class="pedago-box">
+  <summary>Comprendre le Relais, le Dry-Run et les paramètres Agent IA (Tâche 8)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>Paramètre « Source » du Relais</strong>
+      Choisit quel fichier <code>alerts.json</code> injecter (historique Tâche 7 ou exemple). <code>relay_alerts.py</code> valide le schéma JSON et calcule une empreinte <strong>SHA-256</strong> pour ignorer les doublons déjà traités.
+    </div>
+    <div class="pedago-item">
+      <strong>Propositions &amp; IP protégées</strong>
+      L'agent adapte son conseil au protocole (<code>UDP/53</code>, <code>DoT/853</code>, <code>DoH/443</code>) et refuse automatiquement tout blocage sur les <code>PROTECTED_IPS</code> (routeur, DNS, supervision, client) pour ne jamais couper le laboratoire.
+    </div>
+    <div class="pedago-item">
+      <strong>Boutons Approuver [o] / Refuser [n] (Dry-Run)</strong>
+      <code>Dry-run strict</code> signifie qu'<strong>aucune commande réseau réelle</strong> (<code>iptables</code>) n'est exécutée. Votre décision enregistre simplement un checkpoint traçable dans <code>actions.jsonl</code>.
+    </div>
+  </div>
+</details>
+
+<div class="banner-warn">
+  <strong>Sécurité &amp; Dry-Run strict :</strong> Aucune règle pare-feu ou système réelle n'est exécutée (<code>--real</code> est désactivé). Toutes les actions restent simulées et nécessitent une validation humaine explicite <strong>Approuver / Refuser</strong>. Les IPs de l'infrastructure du lab et loopback sont protégées contre toute action coercitive.
+</div>
+
+<!-- Métriques de file, checkpoints et relais -->
+<section class="metrics-strip">
+  <div class="metric-tile">
+    <div class="metric-head"><span>Alertes en attente</span><span class="pill pill-run" id="agentModePill">{{ agent_state.mode }}</span></div>
+    <div class="metric-num mono" id="agentPendingCount">{{ agent_state.pending_count }}</div>
+    <div class="metric-foot">Boîte <code>agent-ia/alertes/</code></div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Checkpoints validés</span><span class="pill pill-ok">Reprise sûre</span></div>
+    <div class="metric-num mono" id="agentCheckpointCount">{{ agent_state.completed_checkpoints_count }}</div>
+    <div class="metric-foot"><code>alert_completed</code> dans <code>actions.jsonl</code></div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Fichiers archivés</span><span class="pill pill-neutral">traitees/</span></div>
+    <div class="metric-num mono" id="agentDoneCount">{{ agent_state.done_files_count }}</div>
+    <div class="metric-foot">Invalides : <span id="agentInvalidCount">{{ agent_state.invalid_files_count }}</span></div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Empreintes relayées</span><span class="pill pill-neutral">Anti-doublon</span></div>
+    <div class="metric-num mono" id="agentSeenRelayCount">{{ agent_state.relay_seen_fingerprints_count }}</div>
+    <div class="metric-foot">État <code>t7_relay_state.json</code></div>
+  </div>
+</section>
+
+<div id="agentErrorBox" class="banner-error hidden"></div>
+<div id="agentInfoBox" class="banner-info hidden"></div>
+
+<!-- Relais d'alertes + IPs protégées -->
+<section class="split-2">
+  <div class="panel panel-highlight">
+    <div class="panel-head">
+      <div>
+        <h2>Relais explicite vers l'Agent IA (<code>relay_alerts.py</code>)</h2>
+        <p class="panel-sub">Validation schéma JSON, déduplication SHA-256 et dépôt atomique dans <code>agent-ia/alertes/</code></p>
+      </div>
+    </div>
+    <form id="agentRelayForm" class="command-form">
+      <div class="cmd-grid">
+        <div class="field field-grow">
+          <label for="agentRelaySource">Source d'alertes</label>
+          <select id="agentRelaySource" name="source">
+            {% for src in agent_state.relay_sources %}
+              <option value="{{ src.key }}" {% if not src.exists %}disabled{% endif %}>{{ src.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field field-btn">
+          <button type="submit" class="btn btn-primary" id="btnRelayAlerts">Relayer vers Agent IA</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>IPs protégées (garde-fou strict)</h2>
+        <p class="panel-sub">Seule l'action informative <code>notify_only</code> est autorisée sur ces adresses</p>
+      </div>
+    </div>
+    <div class="quick-domain-chips" id="agentProtectedIps">
+      {% for ip in agent_state.protected_ips %}
+        <span class="pill pill-neutral mono">{{ ip }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- File des alertes entrantes & Validation humaine -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Alertes entrantes &amp; Validation humaine obligatoire</h2>
+      <p class="panel-sub">Aucune action n'est enregistrée sans choix explicite <strong>Approuver</strong> ou <strong>Refuser</strong> pour chaque proposition</p>
+    </div>
+  </div>
+  <div id="agentPendingList" class="stack-list">
+    <div class="empty-panel">Chargement des alertes en attente…</div>
+  </div>
+</section>
+
+<!-- Journaux actions.jsonl et transmission.jsonl -->
+<section class="split-2">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Journal des décisions &amp; checkpoints</h2>
+        <p class="panel-sub"><code>agent-ia/journal/actions.jsonl</code> (entrées les plus récentes)</p>
+      </div>
+    </div>
+    <div id="agentActionsLog" class="stack-list log-scroll"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Journal du relais</h2>
+        <p class="panel-sub"><code>agent-ia/journal/transmission.jsonl</code></p>
+      </div>
+    </div>
+    <div id="agentTransmissionLog" class="stack-list log-scroll"></div>
+  </div>
+</section>
+{% endblock %}

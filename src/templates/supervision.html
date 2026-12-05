@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Supervision Tâche 6 — DNS Console{% endblock %}
+{% block page_title %}Supervision — Tâche 6{% endblock %}
+{% block page_subtitle %}Prometheus, exporters, Grafana, scénarios DNS et datasets (temps réel vs historique){% endblock %}
+
+{% block topbar_actions %}
+  <span class="sync-stamp mono" id="supSyncStamp">Non vérifié</span>
+  <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshSupervision">Actualiser Prometheus</button>
+{% endblock %}
+
+{% block content %}
+<details class="pedago-box">
+  <summary>Comprendre Prometheus, Grafana et tous les paramètres du scénario (Tâche 6)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>À quoi sert la supervision ?</strong>
+      Prometheus interroge toutes les 15 s les exporters (Unbound, BIND9, CPU/RAM) pour mesurer en direct la santé, la latence et les erreurs DNS. <strong>Fenêtre temporelle</strong> règle l'intervalle affiché sur les courbes.
+    </div>
+    <div class="pedago-item">
+      <strong>Machine source, Transport, DNSSEC &amp; Type</strong>
+      <strong>Machine source</strong> : <code>client</code> ou <code>attacker</code>. <strong>Transport</strong> : <code>classic</code> (UDP/53 en clair), <code>dot</code> (TLS/853), <code>doh</code> (HTTPS/443). <strong>DNSSEC</strong> : <code>0</code> sans validation, <code>1</code> avec preuve cryptographique. <strong>Type</strong> : <code>A</code> (IPv4), <code>AAAA</code> (IPv6), <code>TXT</code> (texte), <code>MX</code> (mail).
+    </div>
+    <div class="pedago-item">
+      <strong>Durée, QPS, Ratio NX &amp; Sous-domaines aléatoires</strong>
+      <strong>Durée (s)</strong> : multiple de 15 s (1 fenêtre = 15 s). <strong>QPS</strong> (<em>Queries Per Second</em>) : requêtes/seconde (<code>4–8</code> = normal, <code>20</code> = rafale). <strong>Ratio NX</strong> : part de domaines inexistants (<code>0.1</code> = 10% normal, <code>0.85</code> = rafale DGA). <strong>Sous-dom. aléatoires</strong> : génère des noms uniques (<code>a9x2k...</code>) simulant un tunnel DNS.
+    </div>
+  </div>
+</details>
+
+<!-- KPIs temps réel Prometheus -->
+<section class="metrics-strip">
+  <div class="metric-tile">
+    <div class="metric-head"><span>Cibles Prometheus UP</span><span class="pill pill-neutral" id="supPromPill">Non vérifié</span></div>
+    <div class="metric-num mono" id="supTargetsCount">— / —</div>
+    <div class="metric-foot">Exporters Node, BIND9 &amp; Unbound</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Débit Unbound</span><span class="pill pill-run">Temps réel</span></div>
+    <div class="metric-num mono" id="supUnboundQps">—</div>
+    <div class="metric-foot mono" id="supCacheStats">Hits / Misses : —</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Latence récursion</span><span class="pill pill-neutral">Unbound</span></div>
+    <div class="metric-num mono" id="supUnboundLat">—</div>
+    <div class="metric-foot mono" id="supBindQps">BIND9 QPS : —</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>CPU / RAM Resolver</span><span class="pill pill-neutral">Node Exporter</span></div>
+    <div class="metric-num metric-num-sm mono" id="supResCpuMem">—</div>
+    <div class="metric-foot mono" id="supPriCpuMem">Primary : —</div>
+  </div>
+</section>
+
+<div id="supErrorBox" class="banner-error hidden"></div>
+
+<!-- Cibles Prometheus & Grafana -->
+<section class="split-2">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Cibles Prometheus &amp; Services</h2>
+        <p class="panel-sub">État réel interrogé via <code>/api/v1/targets</code> sur <code>supervision</code> (10.10.30.50:9090)</p>
+      </div>
+    </div>
+    <div id="supServicesStrip" class="quick-domain-chips" style="margin-bottom:0.75rem;"></div>
+    <div id="supTargetsTable" class="table-wrap">
+      <div class="empty-panel">Chargement des cibles Prometheus…</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Grafana &amp; Dashboard provisionné</h2>
+        <p class="panel-sub">Instance Grafana sur <code>http://10.10.30.50:3000</code> (accessible depuis le réseau lab)</p>
+      </div>
+      <span class="pill pill-neutral" id="supGrafanaPill">—</span>
+    </div>
+    <div id="supGrafanaInfo" class="stack-list">
+      <div class="empty-panel">Chargement des informations Grafana…</div>
+    </div>
+  </div>
+</section>
+
+<!-- Courbes temporelles Prometheus en temps réel -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Courbes temporelles Prometheus <span class="pill pill-run">Temps réel</span></h2>
+      <p class="panel-sub">Séries réelles extraites par <code>/api/v1/query_range</code> (pas de 15 s)</p>
+    </div>
+    <div class="inline-actions">
+      <select id="supRangeMinutes" aria-label="Fenêtre temporelle">
+        <option value="15">15 min</option>
+        <option value="30" selected>30 min</option>
+        <option value="60">60 min</option>
+      </select>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnLoadTimeseries">Charger courbes</button>
+    </div>
+  </div>
+  <div class="split-2" id="supChartsGrid">
+    <div class="sub-panel">
+      <h3>Débit DNS Unbound &amp; BIND9 (req/s)</h3>
+      <div id="chartPromQps" class="chart-box"><div class="empty-panel">Chargement…</div></div>
+    </div>
+    <div class="sub-panel">
+      <h3>CPU &amp; Mémoire Resolver / Primary (%)</h3>
+      <div id="chartPromResources" class="chart-box"><div class="empty-panel">Chargement…</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Scénarios DNS et Collecte Prometheus -->
+<section class="split-2">
+  <div class="panel panel-highlight">
+    <div class="panel-head">
+      <div>
+        <h2>Lancer un scénario DNS instrumenté</h2>
+        <p class="panel-sub">Exécute <code>run_dns_scenario.py</code> sur <code>client</code> (fenêtres alignées 15 s, sortie temporaire isolée)</p>
+      </div>
+    </div>
+    <form id="supScenarioForm" class="command-form">
+      <div class="cmd-grid">
+        <div class="field">
+          <label for="scenSourceVm">Machine source</label>
+          <select id="scenSourceVm" name="source_vm">
+            <option value="client" selected>client (10.10.10.10)</option>
+            <option value="attacker">attacker (10.10.10.40)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="scenTransport">Transport</label>
+          <select id="scenTransport" name="transport">
+            <option value="classic">classic (UDP/53)</option>
+            <option value="dot">dot (TLS/853)</option>
+            <option value="doh">doh (HTTP2/443)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="scenDnssec">DNSSEC</label>
+          <select id="scenDnssec" name="dnssec">
+            <option value="0">0 (désactivé)</option>
+            <option value="1">1 (activé)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="scenDuration">Durée (s)</label>
+          <select id="scenDuration" name="duration">
+            <option value="15" selected>15 s (1 fenêtre)</option>
+            <option value="30">30 s (2 fenêtres)</option>
+            <option value="45">45 s (3 fenêtres)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="scenQps">QPS</label>
+          <input type="text" id="scenQps" value="4" style="width:72px;">
+        </div>
+        <div class="field">
+          <label for="scenNxRatio">Ratio NX</label>
+          <input type="text" id="scenNxRatio" value="0.2" style="width:72px;">
+        </div>
+        <div class="field">
+          <label for="scenQtype">Type</label>
+          <select id="scenQtype">
+            <option value="A">A</option>
+            <option value="TXT">TXT</option>
+            <option value="AAAA">AAAA</option>
+            <option value="MX">MX</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="checkbox-label">
+            <input type="checkbox" id="scenRandomSub">
+            <span>Sous-dom. aléatoires</span>
+          </label>
+        </div>
+        <div class="field field-btn">
+          <button type="submit" class="btn btn-primary" id="btnRunScenario">Exécuter scénario</button>
+        </div>
+      </div>
+    </form>
+    <div id="supJobStatus" class="banner-info hidden" style="margin-top:0.75rem;"></div>
+    <div id="supScenarioWindows" class="table-wrap" style="margin-top:0.75rem;"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Collecte Prometheus manuelle</h2>
+        <p class="panel-sub">Exécute <code>collect_data.py</code> sur <code>supervision</code> vers <code>/home/vagrant/dns-supervision/data/</code></p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnRunCollect">Collecter (300 s, pas 15 s)</button>
+    </div>
+    <div id="supCollectLog" class="code-box mono" style="min-height:90px;">Aucune collecte déclenchée depuis la console durant cette session.</div>
+  </div>
+</section>
+
+<!-- Comparaison des campagnes, pannes & Export pour rapport -->
+<section class="split-2">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Comparaison des campagnes &amp; protocoles <span class="pill pill-run">En direct</span></h2>
+        <p class="panel-sub">Agrégation des campagnes exécutées (latence, QPS, taille et erreurs par protocole)</p>
+      </div>
+      <div class="inline-actions">
+        <a class="btn btn-ghost btn-sm" href="/api/supervision/export?kind=campaigns&format=csv">Export CSV</a>
+        <a class="btn btn-ghost btn-sm" href="/api/supervision/export?kind=campaigns&format=json">Export JSON</a>
+      </div>
+    </div>
+    <div id="supProtocolComparison" class="table-wrap"><div class="empty-panel">Chargement…</div></div>
+    <div id="supCampaignsList" class="stack-list" style="margin-top:0.75rem;"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Périodes de panne &amp; dégradation détectées</h2>
+        <p class="panel-sub">Fenêtres Prometheus avec indisponibilité, coupure (<code>has_gap</code>), reset ou erreurs DNS</p>
+      </div>
+      <div class="inline-actions">
+        <a class="btn btn-ghost btn-sm" href="/api/supervision/export?kind=live_prepared&format=csv">CSV VM</a>
+        <a class="btn btn-ghost btn-sm" href="/api/supervision/export?kind=prometheus&format=json">Snapshot JSON</a>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshDegradations">Analyser</button>
+      </div>
+    </div>
+    <div id="supDegradationsList" class="stack-list log-scroll"><div class="empty-panel">Chargement…</div></div>
+  </div>
+</section>
+
+<!-- Datasets : Historique vs Collecte VM en direct -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Datasets générés &amp; Fenêtres de collecte</h2>
+      <p class="panel-sub">Distinction stricte entre les archives historiques livrées (<code>data/</code>) et la collecte VM en cours</p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshDatasets">Actualiser datasets</button>
+  </div>
+  <div class="split-2">
+    <div>
+      <h3 style="margin-bottom:0.5rem;">Collecte VM en direct <span class="pill pill-run">VM supervision</span></h3>
+      <div id="supLiveDatasets" class="stack-list"><div class="empty-panel">Chargement…</div></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:0.5rem;">Historique archivé <span class="pill pill-neutral">Dépôt data/</span></h3>
+      <div id="supHistDatasets" class="stack-list"><div class="empty-panel">Chargement…</div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

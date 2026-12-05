@@ -94,3 +94,14 @@ vagrant ssh client  -c "dig @10.10.10.20 www.lab.test +cd"                   # s
 vagrant ssh resolver -c "sudo journalctl -u unbound | grep -i 'validation failure'"
 vagrant ssh router  -c "sudo tcpdump -i any -w /vagrant/dnssec/captures/dnssec.pcap port 53"
 ```
+
+---
+
+## Intégration dans l'interface graphique (`/dnssec`)
+
+- **État temps réel :** vérifie `dnssec-verify` sur `primary`, la réplication signée sur `secondary`, l'ancre `/etc/unbound/lab.test.ds` et l'absence de `domain-insecure` sur `resolver`, ainsi que l'intégrité active de la zone.
+- **Clés & Signatures :** affiche les clés publiques `DNSKEY` (`KSK 257` / `ZSK 256`), l'ancre `DS` et les `RRSIG` (les clés privées restent isolées sur `primary`).
+- **Requêtes en direct :** exécute `dig @10.10.10.20 +dnssec` (ou `+cd`) depuis `client` et classe clairement le résultat (`VALIDÉE (AD)`, `REJETÉE (SERVFAIL)`, `NON VALIDÉE`).
+- **Test contrôlé de falsification :** boutons **Simuler altération (break)** (avec confirmation obligatoire) et **Restaurer la zone (restore)** appelant `03-tamper-zone.sh` sur `primary` et vidant le cache Unbound.
+- **Vérification observée :** `zone_verified=True`, `resolver_ok=True`, requête normale `validated` (`AD`), requête `+cd` `unvalidated`.
+

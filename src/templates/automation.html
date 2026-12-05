@@ -1,17 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Automatisation — DNS Console{% endblock %}
 {% block page_title %}Automatisation{% endblock %}
-{% block page_subtitle %}Visualisation réseau du laboratoire Vagrant et contrôle d'état en lecture seule{% endblock %}
+{% block page_subtitle %}Gestion contrôlée des VMs Vagrant, topologie réseau et journaux des services{% endblock %}
 
 {% block topbar_actions %}
   <span class="sync-stamp mono" id="labSyncStamp">
     {% if lab_status.checked_at %}Synchro {{ lab_status.checked_at[11:19] }}{% else %}Synchro auto…{% endif %}
   </span>
+  <button class="btn btn-secondary btn-sm" id="btnStartCoreVms" type="button">Démarrer les 6 VMs</button>
   <button class="btn btn-primary btn-sm" id="btnCheckLab" type="button">Actualiser</button>
 {% endblock %}
 
 {% block content %}
 <div data-lab-auto="1"></div>
+
+<details class="pedago-box">
+  <summary>Comprendre les VMs, les zones réseau et les profils d'attaque (Tâche 1)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>À quoi servent les boutons VM &amp; Profils ?</strong>
+      <strong>Démarrer / Redémarrer / Arrêter</strong> pilotent les VMs VirtualBox de façon contrôlée. Les profils d'attaque sur <code>attacker</code> (<code>10.10.10.40</code>) génèrent un trafic anormal isolé (rafale <code>NXDOMAIN</code>, surcharge UDP, exfiltration <code>TXT</code>, stress <code>DoT</code>) pendant la <strong>Durée (s)</strong> choisie.
+    </div>
+    <div class="pedago-item">
+      <strong>Pourquoi 3 zones isolées ?</strong>
+      Séparer clients (<code>10.10.10.0/24</code>), serveurs DNS (<code>10.10.20.0/24</code>) et supervision (<code>10.10.30.0/24</code>) oblige tout trafic inter-zones à passer par le routeur central.
+    </div>
+    <div class="pedago-item">
+      <strong>Que signifie TTL 64 vs TTL 63 &amp; Journaux ?</strong>
+      <code>TTL 64</code> = ping direct dans la même zone ; <code>TTL 63</code> = perte d'1 saut en traversant le routeur (preuve du routage). <strong>Nb lignes</strong> dans Journaux choisit combien de lignes récentes lire en lecture seule.
+    </div>
+  </div>
+</details>
+
+<div id="vmJobBanner" class="banner-info hidden" style="margin-bottom:1rem;"></div>
+<div id="vmErrorBanner" class="banner-error hidden" style="margin-bottom:1rem;"></div>
 
 <section class="metrics-strip metrics-strip-3">
   <div class="metric-tile">
@@ -45,10 +67,10 @@
   <div class="metric-tile">
     <div class="metric-head">
       <span>Mode de contrôle</span>
-      <span class="pill pill-neutral">Lecture seule</span>
+      <span class="pill pill-ok">Contrôlé &amp; Idempotent</span>
     </div>
-    <div class="metric-num metric-num-sm">Observation sans mutation</div>
-    <div class="metric-foot">Aucun démarrage ou arrêt automatique de VM</div>
+    <div class="metric-num metric-num-sm">Vagrant CLI sécurisé</div>
+    <div class="metric-foot">Confirmation obligatoire pour arrêt / redémarrage</div>
   </div>
 </section>
 
@@ -74,10 +96,16 @@
           <div class="topo-node-top">
             <span class="node-dot {{ vm_disp.dot if vm_disp else 'dot-muted' }}" data-vm-dot="{{ row.vm }}"></span>
             <strong>{{ row.vm }}</strong>
+            {% if row.vm == 'attacker' %}<span class="pill pill-neutral">Optionnelle</span>{% endif %}
             <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_disp.label if vm_disp else 'Non vérifié' }}</span>
           </div>
           <div class="topo-node-ip mono">{{ row.ip }}</div>
           <div class="topo-node-role">{{ row.role }}</div>
+          <div class="vm-ctrl-bar">
+            <button type="button" class="btn btn-ghost btn-xs btn-vm-ctrl" data-vm-target="{{ row.vm }}" data-vm-action="up">Démarrer</button>
+            <button type="button" class="btn btn-ghost btn-xs btn-vm-ctrl" data-vm-target="{{ row.vm }}" data-vm-action="reload">Redémarrer</button>
+            <button type="button" class="btn btn-ghost btn-xs btn-vm-ctrl" data-vm-target="{{ row.vm }}" data-vm-action="halt">Arrêter</button>
+          </div>
         </div>
         {% endfor %}
       </div>
@@ -114,10 +142,16 @@
           <div class="topo-node-top">
             <span class="node-dot {{ vm_disp.dot if vm_disp else 'dot-muted' }}" data-vm-dot="{{ row.vm }}"></span>
             <strong>{{ row.vm }}</strong>
+            {% if row.vm == 'attacker' %}<span class="pill pill-neutral">Optionnelle</span>{% endif %}
             <span class="node-state mono" data-vm-state="{{ row.vm }}">{{ vm_disp.label if vm_disp else 'Non vérifié' }}</span>
           </div>
           <div class="topo-node-ip mono">{{ row.ip }}</div>
           <div class="topo-node-role">{{ row.role }}</div>
+          <div class="vm-ctrl-bar">
+            <button type="button" class="btn btn-ghost btn-xs btn-vm-ctrl" data-vm-target="{{ row.vm }}" data-vm-action="up">Démarrer</button>
+            <button type="button" class="btn btn-ghost btn-xs btn-vm-ctrl" data-vm-target="{{ row.vm }}" data-vm-action="reload">Redémarrer</button>
+            <button type="button" class="btn btn-ghost btn-xs btn-vm-ctrl" data-vm-target="{{ row.vm }}" data-vm-action="halt">Arrêter</button>
+          </div>
         </div>
         {% endfor %}
       </div>
@@ -142,5 +176,87 @@
       {% endfor %}
     </div>
   </div>
+</section>
+
+<!-- Attaques DNS isolées depuis attacker (10.10.10.40) -->
+<section class="panel" id="attackerPanel">
+  <div class="panel-head">
+    <div>
+      <h2>Simulation d'attaques DNS isolées (<code>attacker</code> → <code>10.10.10.20</code>)</h2>
+      <p class="panel-sub">
+        La VM <code>attacker</code> (<code>10.10.10.40</code>) est configurée sans démarrage automatique pour économiser la RAM de l'hôte.
+        Démarrez-la via son bouton « Démarrer » ci-dessus, puis générez du trafic DNS hostile isolé pour tester Supervision, ML et Agent IA.
+      </p>
+    </div>
+    <span class="pill pill-warn">Laboratoire isolé</span>
+  </div>
+  <form id="attackerLaunchForm" class="command-form">
+    <div class="cmd-grid">
+      <div class="field" style="min-width:260px;">
+        <label for="attackerProfileSelect">Profil d'attaque simulée</label>
+        <select id="attackerProfileSelect">
+          {% for prof in attacker_profiles %}
+          <option value="{{ prof.key }}">{{ prof.label }} ({{ prof.transport|upper }}, {{ prof.qps|int }} req/s)</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="attackerDurationSelect">Durée</label>
+        <select id="attackerDurationSelect">
+          <option value="15">15 s (1 fenêtre)</option>
+          <option value="30" selected>30 s (2 fenêtres)</option>
+          <option value="45">45 s (3 fenêtres)</option>
+          <option value="60">60 s (4 fenêtres)</option>
+        </select>
+      </div>
+      <div class="field field-btn">
+        <button type="submit" class="btn btn-danger-outline" id="btnLaunchAttacker">Lancer l'attaque isolée</button>
+      </div>
+    </div>
+  </form>
+  <div id="attackerErrorBanner" class="banner-error hidden" style="margin-top:0.75rem;"></div>
+  <div id="attackerJobBanner" class="banner-info hidden" style="margin-top:0.75rem;"></div>
+  <div id="attackerWindowsResult" class="table-wrap" style="margin-top:0.75rem;"></div>
+</section>
+
+<!-- Vérification réelle de la connectivité inter-zones (TTL 64 / 63) -->
+<section class="panel" id="networkVerifyPanel">
+  <div class="panel-head">
+    <div>
+      <h2>Vérification du routage inter-zones (11 chemins)</h2>
+      <p class="panel-sub">Contrôle réel par ICMP entre les 3 réseaux (TTL 64 en intra-zone, TTL 63 via le routeur — 11 chemins inter-zones)</p>
+    </div>
+    <div class="panel-actions">
+      <span class="pill pill-neutral" id="netVerifyBadge">Non vérifié</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnVerifyNetwork">Tester les chemins réseau</button>
+    </div>
+  </div>
+  <div id="netVerifyList" class="table-wrap">
+    <div class="empty-panel">Cliquez sur « Tester les chemins réseau » pour exécuter la vérification réelle sur les VMs actives.</div>
+  </div>
+</section>
+
+<!-- Consultation sécurisée des journaux des services -->
+<section class="panel" id="serviceLogsPanel">
+  <div class="panel-head">
+    <div>
+      <h2>Journaux des services du laboratoire (lecture seule)</h2>
+      <p class="panel-sub">Inspection des dernières lignes <code>journalctl</code> et du collecteur cron sans accès shell libre</p>
+    </div>
+    <div class="inline-actions">
+      <select id="logSourceSelect" aria-label="Service à consulter">
+        {% for src in log_sources %}
+          <option value="{{ src.key }}">{{ src.label }}</option>
+        {% endfor %}
+      </select>
+      <select id="logLinesSelect" aria-label="Nombre de lignes">
+        <option value="25">25 lignes</option>
+        <option value="40" selected>40 lignes</option>
+        <option value="80">80 lignes</option>
+      </select>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnFetchServiceLogs">Consulter les journaux</button>
+    </div>
+  </div>
+  <pre id="serviceLogsOutput" class="code-box mono log-scroll">Sélectionnez un service puis cliquez sur « Consulter les journaux ».</pre>
 </section>
 {% endblock %}

@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}Pipeline E2E — DNS Console{% endblock %}
+{% block page_title %}Pipeline complet (Tâches 1 → 8){% endblock %}
+{% block page_subtitle %}Exécution réelle et vérifiable : VMs → DNS → Campagne → Prometheus → Préparation → Modèle ML → Relais → Agent IA → Validation humaine{% endblock %}
+
+{% block topbar_actions %}
+  <span class="pill pill-ok">Dry-Run Strict</span>
+{% endblock %}
+
+{% block content %}
+<details class="pedago-box" open>
+  <summary>Comprendre le pipeline et la signification de chaque paramètre (Tâches 1 → 8)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>Mode étape 3 &amp; Source</strong>
+      <strong>Scénario automatisé</strong> génère un trafic régulier ; <strong>Interactif</strong> vous donne la main pour envoyer vos propres requêtes DNS en direct (envoyez 5–15 requêtes en mode normal pour un QPS représentatif). <strong>Source</strong> choisit entre <code>client</code> et <code>attacker</code>.
+    </div>
+    <div class="pedago-item">
+      <strong>Transport, DNSSEC &amp; Type DNS</strong>
+      <strong>Transport</strong> : <code>classic</code> (clair :53), <code>dot</code> (TLS :853), <code>doh</code> (HTTPS :443). <strong>DNSSEC</strong> : <code>0</code> sans signature, <code>1</code> avec validation RRSIG. <strong>Type</strong> : <code>A</code> = IPv4 (<code>www.lab.test</code>), <code>AAAA</code> = IPv6, <code>TXT</code> = texte (utilisé en tunneling), <code>MX</code> = serveurs mail.
+    </div>
+    <div class="pedago-item">
+      <strong>Durée, QPS, Ratio NXDOMAIN &amp; Sous-domaines</strong>
+      <strong>Durée (s)</strong> : multiple de 15 s (pas Prometheus). <strong>QPS</strong> : requêtes/sec (<code>4–8</code> normal, <code>20</code> rafale). <strong>Ratio NXDOMAIN</strong> : part de domaines inexistants (<code>0.1</code> = 10%, <code>0.85</code> = 85%). <strong>Sous-domaines aléatoires</strong> : génère un nom unique à chaque requête (ex. tunneling/DGA). <strong>LOF</strong> classe normal (<code>&lt; 1,58</code>) vs anomalie (<code>≥ 1,58</code>).
+    </div>
+  </div>
+  <div class="pipeline-flow-strip mono">
+    <span class="pill pill-neutral">1. VMs</span><span class="pipeline-arrow">→</span>
+    <span class="pill pill-neutral">2. DNS</span><span class="pipeline-arrow">→</span>
+    <span class="pill pill-neutral">3. Campagne</span><span class="pipeline-arrow">→</span>
+    <span class="pill pill-neutral">4. Prometheus</span><span class="pipeline-arrow">→</span>
+    <span class="pill pill-neutral">5. Préparation</span><span class="pipeline-arrow">→</span>
+    <span class="pill pill-neutral">6. Modèle ML</span><span class="pipeline-arrow">→</span>
+    <span class="pill pill-neutral">7. Alertes</span><span class="pipeline-arrow">→</span>
+    <span class="pill pill-neutral">8. Relais</span><span class="pipeline-arrow">→</span>
+    <span class="pill pill-neutral">9. Agent IA</span><span class="pipeline-arrow">→</span>
+    <span class="pill pill-ok">10–11. Validation &amp; Historique</span>
+  </div>
+</details>
+
+<!-- Lancement d'un run complet -->
+<section class="panel panel-highlight">
+  <div class="panel-head">
+    <div>
+      <h2>Lancer une exécution vérifiable du pipeline</h2>
+      <p class="panel-sub">Chaque étape affiche son état réel (en attente, en cours, terminée, ignorée ou en erreur avec diagnostic exact)</p>
+    </div>
+    <div class="quick-domain-chips">
+      <button type="button" class="chip-btn pipe-preset" data-src="client" data-mode="auto" data-tr="classic" data-ds="0" data-dur="30" data-qps="4" data-nx="0.1" data-rnd="0">Nominal (classic → Normal)</button>
+      <button type="button" class="chip-btn pipe-preset" data-src="client" data-mode="auto" data-tr="dot" data-ds="0" data-dur="30" data-qps="4" data-nx="0.1" data-rnd="0">Nominal DoT (dot → Normal)</button>
+      <button type="button" class="chip-btn pipe-preset" data-src="client" data-mode="auto" data-tr="classic" data-ds="0" data-dur="30" data-qps="20" data-nx="0.8" data-rnd="1">Burst NXDOMAIN (client 20 req/s)</button>
+      <button type="button" class="chip-btn pipe-preset" data-src="attacker" data-mode="auto" data-tr="classic" data-ds="0" data-dur="30" data-qps="20" data-nx="0.85" data-rnd="1">Attaque NXDOMAIN (attacker 20 req/s)</button>
+      <button type="button" class="chip-btn pipe-preset" data-src="client" data-mode="auto" data-tr="doh" data-ds="1" data-dur="30" data-qps="8" data-nx="0.1" data-rnd="0" title="Attention : DoH + DNSSEC est documenté avec plus de faux positifs LOF (score ~0.74 > 0.5712)">DoH + DNSSEC (FPR connu)</button>
+    </div>
+  </div>
+
+  <form id="pipelineStartForm" class="command-form">
+    <div class="cmd-grid">
+      <div class="field">
+        <label for="pipeCaptureMode">Mode étape 3</label>
+        <select id="pipeCaptureMode">
+          <option value="auto" selected>Scénario automatisé</option>
+          <option value="interactive">Interactif (mes requêtes DNS)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pipeSourceVm">Source</label>
+        <select id="pipeSourceVm">
+          <option value="client" selected>client (10.10.10.10)</option>
+          <option value="attacker">attacker (10.10.10.40)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pipeTransport">Transport</label>
+        <select id="pipeTransport">
+          <option value="classic">classic (UDP/53)</option>
+          <option value="dot">dot (TLS/853)</option>
+          <option value="doh">doh (HTTP2/443)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pipeDnssec">DNSSEC</label>
+        <select id="pipeDnssec">
+          <option value="0">0 (désactivé)</option>
+          <option value="1">1 (activé)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pipeDuration">Durée (s)</label>
+        <select id="pipeDuration">
+          <option value="15">15 s (1 fenêtre)</option>
+          <option value="30" selected>30 s (2 fenêtres)</option>
+          <option value="45">45 s (3 fenêtres)</option>
+          <option value="60">60 s (4 fenêtres)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pipeQps">QPS</label>
+        <input type="text" id="pipeQps" value="4" style="width:76px;">
+      </div>
+      <div class="field">
+        <label for="pipeNxRatio">Ratio NXDOMAIN</label>
+        <input type="text" id="pipeNxRatio" value="0.2" style="width:82px;">
+      </div>
+      <div class="field">
+        <label for="pipeQtype">Type</label>
+        <select id="pipeQtype">
+          <option value="A">A</option>
+          <option value="TXT">TXT</option>
+          <option value="AAAA">AAAA</option>
+          <option value="MX">MX</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="checkbox-label">
+          <input type="checkbox" id="pipeRandomSub">
+          <span>Sous-domaines aléatoires</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="pipeAutoStartVms">
+          <span>Démarrer VMs manquantes</span>
+        </label>
+      </div>
+      <div class="field field-btn">
+        <button type="submit" class="btn btn-primary" id="btnStartPipeline">Exécuter le pipeline complet</button>
+      </div>
+    </div>
+  </form>
+  <div id="pipelineErrorBox" class="banner-error hidden" style="margin-top:0.75rem;"></div>
+</section>
+
+<!-- Panneau interactif Étape 3 : requêtes manuelles de l'utilisateur -->
+<section class="panel panel-highlight hidden" id="pipelineInteractivePanel">
+  <div class="panel-head">
+    <div>
+      <h2>Étape 3 interactive — Envoyez vos propres requêtes DNS en direct</h2>
+      <p class="panel-sub">Chaque clic envoie de vraies requêtes depuis la VM choisie vers Unbound (<code>10.10.10.20</code>). En usage normal, envoyez 10 à 15 requêtes (ou utilisez « Rafale normale ×15 ») puis clôturez pour analyser dans Prometheus &amp; LOF.</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="btnPipeFinishInteractive">Clôturer la fenêtre et lancer Étapes 4 → 11</button>
+  </div>
+  <div class="quick-domain-chips" style="margin-bottom:0.75rem;">
+    <button type="button" class="chip-btn pipe-int-quick" data-dom="www.lab.test" data-qt="A" data-cnt="1" data-rnd="0">www.lab.test (A ×1)</button>
+    <button type="button" class="chip-btn pipe-int-quick" data-dom="ns1.lab.test" data-qt="A" data-cnt="1" data-rnd="0">ns1.lab.test (A ×1)</button>
+    <button type="button" class="chip-btn pipe-int-quick" data-dom="nexistepas.lab.test" data-qt="A" data-cnt="1" data-rnd="0">nexistepas.lab.test (NX ×1)</button>
+    <button type="button" class="chip-btn pipe-int-quick" data-dom="www.lab.test" data-qt="A" data-cnt="20" data-rnd="0">Rafale normale ×20</button>
+    <button type="button" class="chip-btn pipe-int-quick" data-dom="lab.test" data-qt="TXT" data-cnt="20" data-rnd="1">Rafale suspecte ×20 (sous-dom. aléatoires)</button>
+  </div>
+  <form id="pipeInteractiveForm" class="command-form">
+    <div class="cmd-grid">
+      <div class="field field-grow">
+        <label for="pipeIntDomain">Domaine</label>
+        <input type="text" id="pipeIntDomain" value="www.lab.test" required>
+      </div>
+      <div class="field">
+        <label for="pipeIntQtype">Type</label>
+        <select id="pipeIntQtype">
+          <option value="A">A</option>
+          <option value="AAAA">AAAA</option>
+          <option value="TXT">TXT</option>
+          <option value="MX">MX</option>
+          <option value="NS">NS</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pipeIntTransport">Transport</label>
+        <select id="pipeIntTransport">
+          <option value="classic">classic</option>
+          <option value="dot">dot</option>
+          <option value="doh">doh</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pipeIntCount">Nb req.</label>
+        <input type="text" id="pipeIntCount" value="20" style="width:68px;">
+      </div>
+      <div class="field">
+        <label class="checkbox-label">
+          <input type="checkbox" id="pipeIntDnssec">
+          <span>DNSSEC</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="pipeIntRandomSub">
+          <span>Sous-dom. aléatoires</span>
+        </label>
+      </div>
+      <div class="field field-btn">
+        <button type="submit" class="btn btn-secondary" id="btnPipeSendQuery">Envoyer requête(s)</button>
+      </div>
+    </div>
+  </form>
+  <div id="pipeIntStatus" class="banner-info hidden" style="margin-top:0.75rem;"></div>
+  <div id="pipeIntQueriesWrap" class="table-wrap" style="margin-top:0.75rem;"></div>
+</section>
+
+<!-- Synthèse chiffrée en direct du pipeline -->
+<section class="metrics-strip hidden" id="pipeSummaryStrip">
+  <div class="metric-tile">
+    <div class="metric-head"><span>Trafic envoyé</span><span class="pill pill-run" id="pipeSumTrafficPill">—</span></div>
+    <div class="metric-num mono" id="pipeSumTrafficVal">—</div>
+    <div class="metric-foot mono" id="pipeSumTrafficFoot">En attente de campagne…</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Données ML (12 col.)</span><span class="pill pill-neutral" id="pipeSumDataPill">—</span></div>
+    <div class="metric-num mono" id="pipeSumDataVal">—</div>
+    <div class="metric-foot mono" id="pipeSumDataFoot">Alignement Prometheus ↔ Client</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Modèle LOF</span><span class="pill pill-neutral" id="pipeSumMlPill">—</span></div>
+    <div class="metric-num mono" id="pipeSumMlVal">—</div>
+    <div class="metric-foot mono" id="pipeSumMlFoot">Score vs seuil calibré</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Relais &amp; Agent IA</span><span class="pill pill-neutral" id="pipeSumIaPill">—</span></div>
+    <div class="metric-num metric-num-sm mono" id="pipeSumIaVal">—</div>
+    <div class="metric-foot mono" id="pipeSumIaFoot">Dry-run strict &amp; journal</div>
+  </div>
+</section>
+
+<!-- Liens d'analyse approfondie dans les autres modules -->
+<section class="panel hidden" id="pipeCrossLinks" style="padding:0.75rem 1rem;">
+  <div class="step-chips-row" style="justify-content:space-between;">
+    <span class="panel-sub"><strong>Étudier ce run en détail dans les autres modules :</strong></span>
+    <div class="step-chips-row">
+      <a class="btn btn-ghost btn-xs" id="linkToSupervision" href="/supervision">Supervision (campagnes &amp; courbes)</a>
+      <a class="btn btn-ghost btn-xs" id="linkToMlDetection" href="/ml-detection">Détection ML (dataset &amp; scores LOF)</a>
+      <a class="btn btn-ghost btn-xs" id="linkToAgentIa" href="/ai-agent">Agent IA (relais &amp; journal dry-run)</a>
+      <a class="btn btn-ghost btn-xs" href="/network-capture">Network Capture (PCAP)</a>
+    </div>
+  </div>
+</section>
+
+<!-- Suivi des 11 étapes -->
+<section class="panel" id="pipelineTrackerPanel">
+  <div class="panel-head">
+    <div>
+      <h2>Progression et preuves par étape <span class="id-badge mono" id="pipeRunIdBadge">{{ runs[0].run_id if runs else 'Aucun run' }}</span></h2>
+      <p class="panel-sub" id="pipeOverallSub">Lancez une exécution ci-dessus ou sélectionnez un run récent pour inspecter les mesures réelles de chaque étape.</p>
+    </div>
+    <div class="inline-actions">
+      <select id="pipeRunSelect" aria-label="Exécution sélectionnée" style="min-width:210px;">
+        <option value="">Aucune exécution</option>
+      </select>
+      <span class="pill pill-neutral" id="pipeOverallPill">Prêt</span>
+    </div>
+  </div>
+  <div id="pipelineStepsList" class="pipeline-timeline">
+    <div class="empty-panel">Aucune exécution du pipeline lancée durant cette session.</div>
+  </div>
+</section>
+
+<!-- Étape 10 : Validation humaine intégrée -->
+<section class="panel hidden" id="pipelineHumanPanel">
+  <div class="panel-head">
+    <div>
+      <h2>Étape 10 — Validation humaine requise (Dry-Run strict)</h2>
+      <p class="panel-sub">Approuvez ou refusez chaque action proposée par l'Agent IA pour terminer le pipeline et enregistrer l'historique</p>
+    </div>
+    <span class="pill pill-warn">En attente opérateur</span>
+  </div>
+  <div id="pipelineHumanAlerts" class="stack-list"></div>
+</section>
+{% endblock %}

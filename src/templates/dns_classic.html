@@ -13,7 +13,25 @@
 {% block content %}
 <div data-lab-auto="1"></div>
 
-<!-- Statut des serveurs autoritaires -->
+<details class="pedago-box">
+  <summary>Comprendre BIND9 Primary / Secondary et les champs de requête (Tâche 2)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>À quoi sert BIND9 ?</strong>
+      C'est l'annuaire officiel du domaine <code>lab.test</code> : le primaire (<code>10.10.20.30</code>) détient la zone et le secondaire (<code>10.10.20.31</code>) la réplique automatiquement (même <em>Serial SOA</em> = badge <strong>Synchronisée</strong>).
+    </div>
+    <div class="pedago-item">
+      <strong>Types DNS (<code>A</code>, <code>AAAA</code>, <code>MX</code>, <code>TXT</code>…)</strong>
+      <code>A</code> = adresse IPv4 (ex. <code>10.10.20.30</code>) · <code>AAAA</code> = adresse IPv6 · <code>MX</code> = serveur de messagerie · <code>NS</code> = serveur DNS autoritaire · <code>TXT</code> = texte informatif · <code>CNAME</code> = alias · <code>SOA</code> = fiche de version de la zone.
+    </div>
+    <div class="pedago-item">
+      <strong>Champs « Serveur DNS » &amp; « Domaine »</strong>
+      Saisissez le nom à interroger (ex. <code>www.lab.test</code> ou un nom inexistant pour provoquer <code>NXDOMAIN</code>) et choisissez la cible (Unbound <code>.20</code> avec cache, ou directement BIND9 <code>.30</code>/<code>.31</code>).
+    </div>
+  </div>
+</details>
+
+<!-- Statut des serveurs autoritaires & Réplication SOA -->
 <section class="server-strip">
   {% for key, title, ip in [('primary', 'BIND9 Primary', '10.10.20.30 · zone-dns'), ('secondary', 'BIND9 Secondary', '10.10.20.31 · zone-dns')] %}
     {% set svc = lab_status.services.get(key) %}
@@ -22,15 +40,52 @@
         <div class="server-name">{{ title }}</div>
         <div class="server-ip mono">{{ ip }}</div>
       </div>
-      {% if svc %}
-        <span class="pill {{ 'pill-ok' if svc.active else 'pill-warn' }}" data-service-badge="{{ key }}">
-          {{ 'Opérationnel (' ~ svc.state ~ ')' if svc.active else svc.state }}
-        </span>
-      {% else %}
-        <span class="pill pill-neutral" data-service-badge="{{ key }}">Non vérifié</span>
-      {% endif %}
+      <div class="server-card-right">
+        {% if svc %}
+          <span class="pill {{ 'pill-ok' if svc.active else 'pill-warn' }}" data-service-badge="{{ key }}">
+            {{ 'Opérationnel (' ~ svc.state ~ ')' if svc.active else svc.state }}
+          </span>
+        {% else %}
+          <span class="pill pill-neutral" data-service-badge="{{ key }}">Non vérifié</span>
+        {% endif %}
+        <div class="inline-actions">
+          <button type="button" class="btn btn-ghost btn-sm btn-dns-ctrl" data-ctrl-target="{{ key }}" data-ctrl-action="reload">Recharger</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-dns-ctrl" data-ctrl-target="{{ key }}" data-ctrl-action="restart">Redémarrer</button>
+        </div>
+      </div>
     </div>
   {% endfor %}
+</section>
+
+<section class="panel" id="bindReplicationPanel">
+  <div class="panel-head">
+    <div>
+      <h2>Réplication de zone &amp; enregistrement SOA</h2>
+      <p class="panel-sub">Synchronisation primaire ↔ secondaire pour la zone autoritaire <code>lab.test</code></p>
+    </div>
+    <div class="panel-actions">
+      <span class="pill pill-neutral" id="bindSyncBadge">Non vérifié</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshBind9">Inspecter BIND9 &amp; SOA</button>
+    </div>
+  </div>
+  <div id="bindActionFeedback" class="banner-info hidden"></div>
+  <div class="metrics-strip metrics-strip-3" id="bindSoaGrid">
+    <div class="metric-tile">
+      <div class="metric-head"><span>Serial Primary</span><span class="pill pill-neutral" id="bindPrimaryCfg">Config —</span></div>
+      <div class="metric-num mono" id="bindPrimarySerial">—</div>
+      <div class="metric-foot mono" id="bindPrimarySoa">En attente de vérification</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-head"><span>Serial Secondary</span><span class="pill pill-neutral">Transfert AXFR</span></div>
+      <div class="metric-num mono" id="bindSecondarySerial">—</div>
+      <div class="metric-foot mono" id="bindSecondarySoa">En attente de vérification</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-head"><span>Paramètres SOA</span><span class="pill pill-neutral">lab.test</span></div>
+      <div class="metric-num metric-num-sm mono" id="bindSoaMname">—</div>
+      <div class="metric-foot mono" id="bindSoaTimers">Refresh / Retry / Expire / Min TTL</div>
+    </div>
+  </div>
 </section>
 
 <!-- Panneau de requête DNS -->

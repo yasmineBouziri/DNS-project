@@ -21,6 +21,8 @@ __pycache__/
 # Runtime captures and metadata
 captures/
 data/wireshark_config.json
+data/live_campaigns/
+data/ml_runs/
 
 # Agent IA (environnement virtuel et dossiers runtime)
 agent-ia/.venv/

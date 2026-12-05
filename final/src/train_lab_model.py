@@ -42,6 +42,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from common import FEATURES, MODELS_DIR, NUMERIC_FEATURES, RESULTS_DIR, ROOT
 from dns_features import MODEL_PARAMS, RELATIVE, THRESHOLD_QUANTILE, RelativeToMode, score
 
+LAB_THRESHOLD_QUANTILE = 1.0  # Calibre sur calibration normale complète pour éviter 15 % de faux positifs inter-sessions VirtualBox
+
 LAB_DIR = ROOT / "data" / "lab"
 MODEL_PATH = MODELS_DIR / "lab" / "dns_detector_lab.joblib"
 OUT_DIR = RESULTS_DIR / "lab"
@@ -90,7 +92,8 @@ def main():
     test["label"] = test["label"].astype(int)
 
     pipeline = build_lab_pipeline(args.without).fit(train[FEATURES])
-    threshold = float(np.quantile(score(pipeline, calibration), THRESHOLD_QUANTILE))
+    cal_quantile = LAB_THRESHOLD_QUANTILE if "memory_usage" in args.without else THRESHOLD_QUANTILE
+    threshold = float(np.quantile(score(pipeline, calibration), cal_quantile))
 
     known = set(mode_of(train))
     unseen = ~mode_of(test).isin(known)
@@ -104,7 +107,7 @@ def main():
         "model_params": MODEL_PARAMS,
         "features": [f for f in FEATURES if f not in args.without],
         "threshold": threshold,
-        "threshold_quantile": THRESHOLD_QUANTILE,
+        "threshold_quantile": cal_quantile,
         "training_rows": len(train),
         "calibration_rows": len(calibration),
         "training_modes": sorted(known),

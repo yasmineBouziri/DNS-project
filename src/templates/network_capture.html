@@ -10,6 +10,24 @@
 {% endblock %}
 
 {% block content %}
+<details class="pedago-box">
+  <summary>Comprendre les captures TShark, filtres et champs (Domain, Type, Filtre BPF)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>Comment fonctionne l'orchestration ?</strong>
+      Un même <code>test_id</code> lance <code>tshark</code> sur <code>client</code> et <code>resolver</code>, exécute la requête DNS, rapatrie les deux fichiers <code>.pcap</code> et contrôle leur intégrité par empreinte <strong>SHA-256</strong>.
+    </div>
+    <div class="pedago-item">
+      <strong>Domaine, Type &amp; Filtre réseau</strong>
+      <strong>Domaine</strong> : nom interrogé (ex. <code>www.lab.test</code>). <strong>Type</strong> : <code>A</code> (IPv4), <code>AAAA</code> (IPv6), <code>MX</code> (mail), <code>TXT</code> (texte), <code>NS</code> (serveur). <strong>Filtre</strong> : <code>port 53</code> (DNS en clair), <code>port 853</code> (DoT chiffré), <code>port 443</code> (DoH HTTPS).
+    </div>
+    <div class="pedago-item">
+      <strong>Inspection Wireshark</strong>
+      Ouvrez directement dans Wireshark (si installé sur Windows) ou téléchargez <code>client.pcap</code> et <code>resolver.pcap</code> pour comparer les trames vues au départ et à l'arrivée.
+    </div>
+  </div>
+</details>
+
 <!-- 1. Panneau de lancement & Progression -->
 <section class="panel panel-highlight">
   <div class="panel-head">
@@ -22,6 +40,10 @@
       <button type="button" class="chip-btn" data-cap-domain="ns2.lab.test" data-cap-type="A">ns2.lab.test</button>
       <button type="button" class="chip-btn" data-cap-domain="mail.lab.test" data-cap-type="A">mail.lab.test</button>
       <button type="button" class="chip-btn" data-cap-domain="lab.test" data-cap-type="MX">lab.test (MX)</button>
+      <button type="button" class="chip-btn" data-cap-filter="port 53">Filtre :53</button>
+      <button type="button" class="chip-btn" data-cap-filter="port 853">Filtre :853 (DoT)</button>
+      <button type="button" class="chip-btn" data-cap-filter="port 443">Filtre :443 (DoH)</button>
+      <button type="button" class="chip-btn" data-cap-filter="port 53 or port 853 or port 443">Tous (:53/:853/:443)</button>
     </div>
   </div>
 

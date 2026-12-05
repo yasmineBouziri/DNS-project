@@ -362,3 +362,12 @@ vagrant ssh supervision -c "cat /tmp/t6_repro/dns_dataset_ml_ready.csv && echo '
 5. **Décalage de phase Prometheus et dérive d’horloge entre VMs** :
    - *Problème* : les fenêtres client basées sur l'horloge murale (`:00/:15/:30/:45`) étaient décalées de `~6.8–8.2 s` par rapport aux scrapes réels de Prometheus, et une dérive de `-2.26 s` de l'horloge de `client` (NTP inactif) déplaçait des requêtes entre fenêtres consécutives.
    - *Solution* : exposition de `unbound_scrape_timestamp`, synchronisation des bornes client sur la phase réelle de scrape, activation NTP (`systemd-timesyncd`) sur `client`, `supervision` et `resolver`, garde-fou `query=time()` (`--max-clock-offset 0.25`) et appariement strict sur `[window_start, window_end]` (`--max-offset 1.5`).
+
+---
+
+## 9. Intégration dans l'interface graphique (`/supervision` et `/pipeline`)
+
+- **Tableau de bord temps réel :** état des services (`prometheus`, `grafana-server`, `prometheus-node-exporter`, `cron`), des 8 cibles `/api/v1/targets`, métriques instantanées et courbes SVG extraites via `/api/v1/query_range`.
+- **Scénarios et collecte :** lancement asynchrone de `run_dns_scenario.py` (incluant `nxdomain_ratio` et `random_subdomain`) et `collect_data.py`.
+- **Comparaison, pannes et export :** comparaison agrégée par protocole (`classic` / `dot` / `doh`), détection des fenêtres de panne ou dégradation (`has_gap`, `unbound_available=0`, `SERVFAIL`, `NXDOMAIN`), et téléchargement CSV/JSON pour le rapport via `/api/supervision/export`.
+- **Lien direct vers la Tâche 7 :** l'onglet *Détection ML* et *Pipeline E2E* appellent `prepare_ml_dataset.py` sur les données fraîchement collectées.

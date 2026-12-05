@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Détection ML — DNS Console{% endblock %}
+{% block page_title %}Détection ML — Tâche 7{% endblock %}
+{% block page_subtitle %}Modèle LOF entraîné sur le lab (final/models/lab/), métriques réelles, limites et exploration des alertes{% endblock %}
+
+{% block topbar_actions %}
+  <span class="pill pill-neutral">Archive historique ≠ En direct</span>
+{% endblock %}
+
+{% block content %}
+{% set m = ml_overview.summary_metrics %}
+{% set info = ml_overview.model_info %}
+
+<details class="pedago-box">
+  <summary>Comprendre le modèle LOF, le seuil calibré et les paramètres ML (Tâche 7)</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>À quoi sert le modèle LOF et le seuil ?</strong>
+      <em>Local Outlier Factor</em> compare chaque fenêtre de 15 s au comportement normal appris au lab. Si le <strong>score LOF</strong> dépasse le <strong>seuil calibré</strong> (<code>{{ "%.4f"|format(info.threshold|default(0)) }}</code>), la fenêtre est classée <code>ANOMALIE (-1)</code> ; sinon <code>NORMAL (+1)</code>.
+    </div>
+    <div class="pedago-item">
+      <strong>Champs : Dataset, Modèle &amp; Campagne client</strong>
+      <strong>Jeu de données</strong> : CSV historique figé (<code>lab_test.csv</code>) ou dataset <code>[Collecte réelle]</code> généré par un scénario/pipeline. <strong>Modèle Lab</strong> : utilisez par défaut <em>sans memory_usage</em> (la RAM varie selon l'hôte au redémarrage).
+    </div>
+    <div class="pedago-item">
+      <strong>Filtres Explorateur (Gravité &amp; Type)</strong>
+      <strong>Gravité</strong> (<code>low</code> à <code>critical</code>) et <strong>Type</strong> (<code>flood</code> = surcharge QPS, <code>tunneling</code> = sous-domaines uniques/TXT suspects, <code>nxdomain_burst</code> = rafale de domaines inexistants) filtrent les alertes détectées.
+    </div>
+  </div>
+</details>
+
+<!-- Métriques réelles du modèle lab -->
+<section class="metrics-strip">
+  <div class="metric-tile">
+    <div class="metric-head"><span>Modèle livré</span><span class="pill pill-ok">LOF Lab</span></div>
+    <div class="metric-num metric-num-sm mono">{{ info.model_params.metric|default('manhattan') }} · k={{ info.model_params.n_neighbors|default(35) }}</div>
+    <div class="metric-foot">Seuil {{ "%.4f"|format(info.threshold|default(0)) }} ({{ info.training_rows|default(0) }} fenêtres train)</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Recall / Precision</span><span class="pill pill-ok">lab_test.csv</span></div>
+    <div class="metric-num mono">{{ "%.1f"|format((m.recall|default(0)) * 100) }}% / {{ "%.1f"|format((m.precision|default(0)) * 100) }}%</div>
+    <div class="metric-foot">F1 = {{ "%.3f"|format(m.f1|default(0)) }} · ROC-AUC = {{ "%.3f"|format(m.roc_auc|default(0)) }}</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Faux positifs (FPR)</span><span class="pill pill-warn">Limite connue</span></div>
+    <div class="metric-num mono">{{ "%.1f"|format((m.false_positive_rate|default(0)) * 100) }}%</div>
+    <div class="metric-foot">Modèle synthétique sur lab : {{ "%.0f"|format(((m.synthetic_model_on_lab_test or {}).get('false_positive_rate', 1.0)) * 100) }}% FPR</div>
+  </div>
+  <div class="metric-tile">
+    <div class="metric-head"><span>Alertes archivées</span><span class="pill pill-neutral">Historique</span></div>
+    <div class="metric-num mono">{{ ml_overview.historical_alerts.summary.total_alerts }}</div>
+    <div class="metric-foot"><code>final/results/lab_alerts/alerts.json</code></div>
+  </div>
+</section>
+
+<!-- Limites & Caractéristiques du modèle -->
+<section class="split-2">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Limites documentées du modèle</h2>
+        <p class="panel-sub">Transparence expérimentale issue de <code>final/README.md</code> et <code>lab_adaptation.md</code></p>
+      </div>
+    </div>
+    <ul class="bullet-list">
+      {% for lim in ml_overview.limitations %}
+        <li>{{ lim }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Répartition par mode d'entraînement</h2>
+        <p class="panel-sub">Fenêtres d'entraînement réelles &amp; version scikit-learn {{ info.sklearn_version|default('1.9.1') }}</p>
+      </div>
+    </div>
+    <div class="chips-grid">
+      {% for mode, cnt in (info.training_rows_by_mode or {}).items() %}
+        <div class="mini-stat">
+          <span class="mono">{{ mode }}</span>
+          <strong class="mono cyan">{{ cnt }} fenêtres</strong>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Préparation depuis la chaîne de supervision en direct -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Préparer les nouvelles données depuis la supervision (Tâche 6 → Tâche 7)</h2>
+      <p class="panel-sub">Rapatrie <code>dns_dataset_prepared.csv</code> depuis <code>supervision</code>, aligne avec une campagne client via <code>prepare_ml_dataset.py</code> et vérifie le schéma 12 colonnes</p>
+    </div>
+  </div>
+  <div class="cmd-grid">
+    <div class="field field-grow">
+      <label for="mlLiveCampaignSelect">Campagne client exécutée</label>
+      <select id="mlLiveCampaignSelect"></select>
+    </div>
+    <div class="field field-btn">
+      <button type="button" class="btn btn-secondary" id="btnPrepareLiveMl">Collecter &amp; Préparer dataset ML</button>
+    </div>
+  </div>
+  <div id="mlPrepareFeedback" class="banner-info hidden" style="margin-top:0.75rem;"></div>
+</section>
+
+<!-- Exécuter detect.py -->
+<section class="panel panel-highlight">
+  <div class="panel-head">
+    <div>
+      <h2>Exécuter la détection via <code>final/src/detect.py</code></h2>
+      <p class="panel-sub">Vérifie les colonnes/valeurs manquantes, charge le modèle existant et écrit dans un dossier isolé (sans modifier <code>final/results/lab_alerts/</code>)</p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnValidateMlDataset">Vérifier compatibilité</button>
+  </div>
+  <form id="mlDetectForm" class="command-form">
+    <div class="cmd-grid">
+      <div class="field field-grow">
+        <label for="mlDatasetSelect">Jeu de données d'entrée</label>
+        <select id="mlDatasetSelect" name="dataset">
+          {% for ds in ml_overview.datasets %}
+            <option value="{{ ds.key }}" {% if not ds.exists %}disabled{% endif %}>{{ ds.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field field-med">
+        <label for="mlModelSelect">Modèle Lab</label>
+        <select id="mlModelSelect" name="model">
+          {% for mod in ml_overview.models %}
+            <option value="{{ mod.key }}" {% if not mod.exists %}disabled{% endif %}>{{ mod.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field field-btn">
+        <button type="submit" class="btn btn-primary" id="btnRunMlDetect">Exécuter detect.py</button>
+      </div>
+    </div>
+  </form>
+  <div id="mlValidateBox" class="banner-info hidden" style="margin-top:0.75rem;"></div>
+  <div id="mlDetectError" class="banner-error hidden" style="margin-top:0.75rem;"></div>
+  <div id="mlLiveRunBox" class="hidden" style="margin-top:1rem;"></div>
+</section>
+
+<!-- Historique persistant des exécutions ML en direct -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Historique des détections ML en direct <span class="pill pill-neutral" id="mlHistoryCountBadge">{{ (ml_overview.run_history or [])|length }} exécution(s)</span></h2>
+      <p class="panel-sub">Exécutions persistées sur disque depuis <code>data/ml_runs/</code> et <code>data/live_campaigns/*/ml_out/</code> (conservées après redémarrage)</p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshMlHistory">Actualiser</button>
+  </div>
+  <div class="history-stream" id="mlRunHistoryStream"></div>
+</section>
+
+<!-- Exploration des alertes (Historique vs Exécution) -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Explorateur des alertes <span class="pill pill-neutral" id="mlAlertsOriginBadge">Historique livré (non en direct)</span></h2>
+      <p class="panel-sub" id="mlAlertsSubtitle">{{ ml_overview.historical_alerts.note }}</p>
+    </div>
+    <div class="inline-actions">
+      <select id="mlFilterSeverity" aria-label="Filtrer par gravité">
+        <option value="">Toutes gravités</option>
+        <option value="critical">critical</option>
+        <option value="high">high</option>
+        <option value="medium">medium</option>
+        <option value="low">low</option>
+      </select>
+      <select id="mlFilterType" aria-label="Filtrer par type">
+        <option value="">Tous types</option>
+        <option value="flood">flood</option>
+        <option value="tunneling">tunneling</option>
+        <option value="nxdomain_burst">nxdomain_burst</option>
+        <option value="unknown">unknown</option>
+      </select>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnShowHistAlerts">Recharger historique</button>
+    </div>
+  </div>
+  <div id="mlAlertsStats" class="quick-domain-chips" style="margin-bottom:0.85rem;"></div>
+  <div id="mlAlertsList" class="stack-list"></div>
+</section>
+{% endblock %}

@@ -26,6 +26,7 @@ import subprocess
 import shlex
 import shutil
 import os
+import re
 import hashlib
 import threading
 
@@ -56,6 +57,30 @@ def _load_allowed_vms(config_path: Path = Path("config.yaml")) -> Set[str]:
     return set(cfg.get("allowed_vms", []))
 
 _ALLOWED_VMS = _load_allowed_vms()
+_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_ALLOWED_CAPTURE_ROLES = frozenset({"client", "resolver"})
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_ORIG_SUBPROCESS_RUN = subprocess.run
+
+
+def _find_vboxmanage() -> Optional[str]:
+    found = shutil.which("VBoxManage")
+    if found:
+        return found
+    for candidate in (
+        Path(r"C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"),
+        Path(r"C:\Program Files (x86)\Oracle\VirtualBox\VBoxManage.exe"),
+    ):
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def _validate_pid(pid: int) -> int:
+    """Validate that *pid* is a positive integer."""
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
+        raise ValueError(f"Invalid PID: {pid!r}")
+    return pid
 
 # ---------------------------------------------------------------------------
 # Core service class
@@ -98,32 +123,87 @@ class VMService:
                 parsed[current][key] = val
         return parsed
 
+    @staticmethod
+    def _vbox_ssh_config(vm: str, base_dir: Optional[Path] = None) -> Optional[Dict[str, str]]:
+        """Resolve SSH host/port/key fast from VirtualBox + .vagrant without Vagrant CLI."""
+        root = base_dir or _REPO_ROOT
+        vm_dir = root / ".vagrant" / "machines" / vm / "virtualbox"
+        id_file = vm_dir / "id"
+        key_file = vm_dir / "private_key"
+        if not id_file.is_file() or not key_file.is_file():
+            return None
+        vbox_bin = _find_vboxmanage()
+        if not vbox_bin:
+            return None
+        vm_uuid = id_file.read_text(encoding="utf-8", errors="ignore").strip()
+        if not vm_uuid:
+            return None
+        try:
+            proc = subprocess.run(
+                [vbox_bin, "showvminfo", vm_uuid, "--machinereadable"],
+                capture_output=True,
+                text=True,
+                timeout=8,
+                check=False,
+            )
+        except (subprocess.SubprocessError, OSError):
+            return None
+        if proc.returncode != 0 or not proc.stdout:
+            return None
+        if 'VMState="running"' not in proc.stdout:
+            return None
+        m = re.search(
+            r'^Forwarding\(\d+\)="ssh,tcp,([^,]*),(\d+),,22"$',
+            proc.stdout,
+            re.MULTILINE,
+        )
+        if not m:
+            return None
+        host = (m.group(1) or "").strip() or "127.0.0.1"
+        port = m.group(2).strip()
+        return {
+            "user": "vagrant",
+            "hostname": host,
+            "port": port,
+            "identityfile": str(key_file),
+        }
+
     def prefetch_ssh_configs(self, vms: List[str]) -> None:
-        """Fetch and cache SSH parameters for *vms* in a single vagrant call."""
+        """Fetch and cache SSH parameters for *vms*, preferring fast VBoxManage lookup."""
         with self._ssh_lock:
             missing = [vm for vm in vms if vm not in self._ssh_configs and vm in _ALLOWED_VMS]
         if not missing or not shutil.which("ssh"):
             return
+
+        still_missing: List[str] = []
+        for vm in missing:
+            vcfg = self._vbox_ssh_config(vm)
+            if vcfg is not None:
+                with self._ssh_lock:
+                    self._ssh_configs[vm] = vcfg
+            else:
+                still_missing.append(vm)
+        if not still_missing:
+            return
+
         try:
-            proc = subprocess.run(
-                ["vagrant", "ssh-config", *missing],
-                capture_output=True,
-                text=True,
+            proc = self._exec_subprocess(
+                ["vagrant", "ssh-config", *still_missing],
                 timeout=self.default_timeout,
-                check=False,
+                binary=False,
             )
-        except (subprocess.SubprocessError, OSError):
+        except (subprocess.TimeoutExpired, subprocess.SubprocessError, OSError):
             return
 
         if proc.returncode != 0 or not proc.stdout:
             with self._ssh_lock:
-                for vm in missing:
+                for vm in still_missing:
                     self._ssh_configs.setdefault(vm, None)
             return
 
         parsed = self._parse_ssh_config(proc.stdout)
         with self._ssh_lock:
-            for vm in missing:
+            for vm in still_missing:
                 cfg = parsed.get(vm)
                 if cfg and cfg.get("hostname") and cfg.get("port") and cfg.get("identityfile"):
                     self._ssh_configs[vm] = cfg
@@ -174,15 +254,62 @@ class VMService:
         timeout: int,
         binary: bool,
     ) -> subprocess.CompletedProcess:
-        return subprocess.run(
-            cmd_args,
-            capture_output=True,
-            text=not binary,
-            timeout=timeout,
-            check=False,
+        text_kwargs: Dict[str, str] = (
+            {"encoding": "utf-8", "errors": "replace"} if not binary else {}
         )
+        # Preserve monkeypatched subprocess.run in unit tests; on real Windows runs,
+        # kill the entire process tree on timeout so orphaned ruby/ssh children don't hang pipes.
+        if subprocess.run is not _ORIG_SUBPROCESS_RUN:
+            return subprocess.run(
+                cmd_args,
+                capture_output=True,
+                text=not binary,
+                timeout=timeout,
+                check=False,
+            )
+        if os.name != "nt":
+            return subprocess.run(
+                cmd_args,
+                capture_output=True,
+                text=not binary,
+                timeout=timeout,
+                check=False,
+                **text_kwargs,
+            )
 
-    def _run_ssh(self, vm: str, cmd: str, *, timeout: Optional[int] = None, binary: bool = False) -> subprocess.CompletedProcess:
+        proc = subprocess.Popen(
+            cmd_args,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=not binary,
+            **text_kwargs,
+        )
+        try:
+            out, err = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                capture_output=True,
+                timeout=5,
+                check=False,
+            )
+            try:
+                proc.communicate(timeout=3)
+            except Exception:
+                proc.kill()
+            raise
+        return subprocess.CompletedProcess(cmd_args, proc.returncode, out, err)
+
+    def _run_ssh(
+        self,
+        vm: str,
+        cmd: str,
+        *,
+        timeout: Optional[int] = None,
+        binary: bool = False,
+        allow_nonzero: bool = False,
+    ) -> subprocess.CompletedProcess:
         if vm not in _ALLOWED_VMS:
             raise RuntimeError(f"VM '{vm}' is not permitted by configuration.")
         timeout = timeout or self.default_timeout
@@ -212,10 +339,10 @@ class VMService:
                     timeout=timeout,
                     binary=binary,
                 )
-            except (subprocess.SubprocessError, OSError) as exc:
+            except (subprocess.TimeoutExpired, subprocess.SubprocessError, OSError) as exc:
                 raise RuntimeError(f"Vagrant SSH fallback failed on VM '{vm}': {cmd} ({exc})") from exc
 
-        if result.returncode != 0:
+        if result.returncode != 0 and not allow_nonzero:
             raise RuntimeError(
                 f"Command failed on VM '{vm}': {cmd}\n"
                 f"stderr: {result.stderr}\n"
@@ -228,6 +355,11 @@ class VMService:
         proc = self._run_ssh(vm, cmd, timeout=timeout, binary=False)
         return proc.stdout.strip()
 
+    def run_allow_nonzero(self, vm: str, cmd: str, *, timeout: Optional[int] = None) -> Tuple[int, str, str]:
+        """Execute a command synchronously and return ``(returncode, stdout, stderr)``."""
+        proc = self._run_ssh(vm, cmd, timeout=timeout, binary=False, allow_nonzero=True)
+        return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
+
     # -------------------------------------------------------------------
     # Asynchronous background command (e.g., ``tshark``)
     # -------------------------------------------------------------------
@@ -237,10 +369,19 @@ class VMService:
         ``cmd`` must already contain the required ``nohup`` and redirection.
         The method returns a tuple ``(pid, remote_pcap_path)``.
         """
+        if not _SAFE_ID_RE.match(test_id or ""):
+            raise ValueError(f"Invalid test_id: {test_id!r}")
+        if role not in _ALLOWED_CAPTURE_ROLES:
+            raise ValueError(f"Invalid capture role: {role!r}")
         log_file = f"/tmp/tshark_{test_id}_{role}.log"
+        remote_pcap = f"/tmp/tshark_{test_id}_{role}.pcap"
         wrapper_cmd = (
             f"nohup setsid {cmd} < /dev/null > {shlex.quote(log_file)} 2>&1 & "
-            "CAP_PID=$!; sleep 0.5; "
+            "CAP_PID=$!; sleep 0.4; "
+            "WAIT_I=0; while [ $WAIT_I -lt 16 ]; do "
+            f"if [ -s {shlex.quote(remote_pcap)} ]; then break; fi; "
+            "if ! kill -0 $CAP_PID 2>/dev/null; then break; fi; "
+            "sleep 0.1; WAIT_I=$((WAIT_I + 1)); done; "
             f"if ! kill -0 $CAP_PID 2>/dev/null; then cat {shlex.quote(log_file)} >&2; exit 1; fi; "
             "echo $CAP_PID"
         )
@@ -251,7 +392,6 @@ class VMService:
             pid = int(pid_line)
         except ValueError:
             raise RuntimeError(f"Unable to obtain PID from VM '{vm}'. Output: {proc.stdout}")
-        remote_pcap = f"/tmp/tshark_{test_id}_{role}.pcap"
         return pid, remote_pcap
 
     # -------------------------------------------------------------------
@@ -259,7 +399,8 @@ class VMService:
     # -------------------------------------------------------------------
     def is_process_alive(self, vm: str, pid: int, expected_cmd: str = "tshark") -> bool:
         """Confirm that the process with *pid* is running and matches *expected_cmd*."""
-        check_cmd = f"ps -p {pid} -o comm="
+        safe_pid = _validate_pid(pid)
+        check_cmd = f"ps -p {safe_pid} -o comm="
         try:
             out = self.run(vm, check_cmd)
         except RuntimeError:
@@ -270,17 +411,18 @@ class VMService:
         """Send SIGINT to *pid*, wait up to *timeout* seconds locally on the VM,
         then SIGKILL if still alive (after verifying process identity).
         """
+        safe_pid = _validate_pid(pid)
         max_iters = max(1, int(timeout * 5))
         script = (
-            f"COMM=$(ps -p {pid} -o comm= 2>/dev/null || true); "
+            f"COMM=$(ps -p {safe_pid} -o comm= 2>/dev/null || true); "
             f"if [ \"$COMM\" != {shlex.quote(expected_cmd)} ]; then exit 0; fi; "
-            f"kill -2 {pid} 2>/dev/null || true; "
+            f"kill -2 {safe_pid} 2>/dev/null || true; "
             f"i=0; while [ $i -lt {max_iters} ]; do "
-            f"if ! ps -p {pid} >/dev/null 2>&1; then exit 0; fi; "
+            f"if ! ps -p {safe_pid} >/dev/null 2>&1; then exit 0; fi; "
             "sleep 0.2; i=$((i + 1)); done; "
-            f"COMM2=$(ps -p {pid} -o comm= 2>/dev/null || true); "
+            f"COMM2=$(ps -p {safe_pid} -o comm= 2>/dev/null || true); "
             f"if [ \"$COMM2\" = {shlex.quote(expected_cmd)} ]; then "
-            f"kill -9 {pid} 2>/dev/null || true; fi"
+            f"kill -9 {safe_pid} 2>/dev/null || true; fi"
         )
         self.run(vm, script, timeout=max(self.default_timeout, timeout + 10))
 

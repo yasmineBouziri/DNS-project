@@ -273,5 +273,10 @@ Vagrant.configure("2") do |config|
         ip route replace 10.10.30.0/24 via 10.10.10.1
         echo "Attacker routes configured"
       SHELL
+
+    machine.vm.provision "attacker-ntp",
+      type: "shell",
+      run: "always",
+      path: "monitoring/setup-ntp.sh"
   end 
 end

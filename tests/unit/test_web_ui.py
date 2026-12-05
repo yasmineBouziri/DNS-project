@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 from app import create_app
 from dns_resolver import resolve_domain_on_vm
+from ml_agent_service import AgentIAService
 from ui_service import (
     CaptureJobManager,
     WiresharkService,
@@ -89,7 +90,15 @@ def test_app(tmp_path):
     cap_dir = tmp_path / "captures"
     cap_dir.mkdir(parents=True, exist_ok=True)
     ws_cfg = tmp_path / "wireshark_config.json"
-    app = create_app(capture_dir=cap_dir, wireshark_config_path=ws_cfg)
+    agent_dir = tmp_path / "agent_ia"
+    agent_svc = AgentIAService(
+        inbox_dir=agent_dir / "alertes",
+        journal_path=agent_dir / "journal" / "actions.jsonl",
+        lock_path=agent_dir / "journal" / "agent.lock",
+        relay_state_path=agent_dir / "journal" / "t7_relay_state.json",
+        relay_log_path=agent_dir / "journal" / "transmission.jsonl",
+    )
+    app = create_app(capture_dir=cap_dir, wireshark_config_path=ws_cfg, agent_service=agent_svc)
     app.config["TESTING"] = True
     return app, cap_dir, ws_cfg
 
@@ -109,11 +118,11 @@ class TestUIRoutes:
             ("/dns-classic", "DNS classique"),
             ("/automation", "Automatisation"),
             ("/unbound", "Resolver Unbound"),
-            ("/module/dnssec", "DNSSEC"),
-            ("/module/dot-doh", "DoT / DoH"),
-            ("/module/supervision", "Supervision"),
-            ("/module/ml-detection", "Détection ML"),
-            ("/module/ai-agent", "Agent IA"),
+            ("/dnssec", "DNSSEC"),
+            ("/dot-doh", "DoT / DoH"),
+            ("/supervision", "Supervision"),
+            ("/ml-detection", "Détection ML"),
+            ("/ai-agent", "Agent IA"),
         ],
     )
     def test_all_navigation_pages_render(self, test_app, path, expected_text):
@@ -125,12 +134,12 @@ class TestUIRoutes:
         assert expected_text in html
         assert "file://" not in html
 
-    def test_upcoming_module_marked_and_unknown_returns_404(self, test_app):
+    def test_legacy_module_redirect_and_unknown_returns_404(self, test_app):
         app, _, _ = test_app
         client = app.test_client()
         resp = client.get("/module/dnssec")
-        assert resp.status_code == 200
-        assert "À venir" in resp.get_data(as_text=True)
+        assert resp.status_code == 302
+        assert resp.headers["Location"].endswith("/dnssec")
 
         resp_404 = client.get("/module/does-not-exist")
         assert resp_404.status_code == 404

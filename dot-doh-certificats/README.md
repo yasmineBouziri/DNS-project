@@ -104,3 +104,14 @@ tshark -r captures/dns_doh.pcap   -Y dns     # DoH : aucune ligne DNS (trafic TL
 - Les tests de `lab.test` ne fonctionnent qu'une fois la VM reliée au serveur Primary.
 - La CA est interne : les clients doivent installer `ca.crt` pour valider le certificat.
 
+---
+
+## Intégration dans l'interface graphique (`/dot-doh` et `/network-capture`)
+
+- **État réel :** vérifie l'écoute des ports `53` (classique), `853` (DoT) et `443` (DoH) sur `resolver`, et expose uniquement les métadonnées publiques X.509 du certificat serveur (aucune clé privée n'est lue).
+- **Tests en direct via `kdig` :** compare en un clic DNS classique, DoT (`+tls`) et DoH (`+https=/dns-query`) avec ou sans vérification `ca.crt`, et affiche la latence réelle ainsi que les sessions TLS/HTTP2.
+- **Benchmark en direct vs Archive :** trace un benchmark live (5, 8 ou 12 requêtes/protocole) séparément des mesures historiques CSV (`mesures/temps.csv`, `mesures/cpu_ms.csv`).
+- **Lien direct vers les captures PCAP/Wireshark :** bouton permettant d'ouvrir `/network-capture` avec le filtre `port 53 or port 853 or port 443` pour capturer et télécharger ou ouvrir dans Wireshark.
+- **Vérification observée :** les 3 protocoles ont répondu `OK` en direct depuis `client` (`classic: 7.5 ms`, `dot: 115.0 ms`, `doh: 71.0 ms`).
+
+

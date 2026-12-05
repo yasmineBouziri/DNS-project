@@ -14,6 +14,24 @@
 {% block content %}
 <div data-lab-auto="1"></div>
 
+<details class="pedago-box">
+  <summary>Découvrir le laboratoire en 30 secondes : comment fonctionnent les 8 tâches ensemble ?</summary>
+  <div class="pedago-grid">
+    <div class="pedago-item">
+      <strong>Analogie du réseau DNS</strong>
+      Le <code>client</code> pose une question ; le <code>resolver</code> (Unbound) joue le rôle d'intermédiaire ; <code>primary</code> et <code>secondary</code> (BIND9) sont les annuaires officiels ; le <code>router</code> relie les 3 zones réseau isolées.
+    </div>
+    <div class="pedago-item">
+      <strong>Sécurité &amp; Surveillance</strong>
+      <strong>DNSSEC</strong> vérifie l'authenticité (sceau cryptographique) ; <strong>DoT/DoH</strong> chiffre le transport ; <strong>Supervision</strong> (Prometheus/Grafana) mesure la charge ; <strong>ML</strong> détecte les anomalies ; <strong>Agent IA</strong> propose des réponses en simulation <code>dry-run</code>.
+    </div>
+    <div class="pedago-item">
+      <strong>Démarrer la chaîne complète</strong>
+      Ouvrez <a href="{{ url_for('pipeline_page') }}" class="cyan">Pipeline E2E</a> pour exécuter et vérifier de bout en bout les 11 étapes réelles du laboratoire.
+    </div>
+  </div>
+</details>
+
 <!-- Indicateurs synthétiques (données réelles uniquement, synchronisées automatiquement) -->
 <section class="metrics-strip">
   <div class="metric-tile">
@@ -200,7 +218,7 @@
               <span class="node-state mono" data-vm-state="supervision">{{ sup_disp.label if sup_disp else 'Non vérifié' }}</span>
             </div>
             <div class="topo-node-ip mono">10.10.30.50</div>
-            <div class="topo-node-role">Prometheus (module à venir)</div>
+            <div class="topo-node-role">Prometheus · Grafana · Collecte</div>
           </div>
         </div>
       </div>

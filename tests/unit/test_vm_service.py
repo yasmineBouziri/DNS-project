@@ -215,3 +215,32 @@ def test_direct_ssh_config_caching_and_transport(monkeypatch):
     assert len(ssh_calls) == 2
     assert '-T' in ssh_calls[0]
     assert '2200' in ssh_calls[0]
+
+
+def test_exec_subprocess_uses_utf8_encoding(monkeypatch):
+    """Real Popen path requests UTF-8 decoding so accented VM logs never mojibake on Windows."""
+    from vm_service import _ORIG_SUBPROCESS_RUN
+
+    captured = {}
+
+    class DummyProc:
+        pid = 999
+        returncode = 0
+
+        def communicate(self, timeout=None):
+            return "[CLOCK] Écart vérifié ±1.20s", ""
+
+    def fake_popen(cmd, **kwargs):
+        captured["cmd"] = cmd
+        captured["kwargs"] = kwargs
+        return DummyProc()
+
+    monkeypatch.setattr("vm_service.os.name", "nt")
+    monkeypatch.setattr("vm_service.subprocess.run", _ORIG_SUBPROCESS_RUN)
+    monkeypatch.setattr("vm_service.subprocess.Popen", fake_popen)
+
+    res = vm_service._exec_subprocess(["ssh", "attacker", "echo"], timeout=10, binary=False)
+    assert res.stdout == "[CLOCK] Écart vérifié ±1.20s"
+    assert captured["kwargs"].get("encoding") == "utf-8"
+    assert captured["kwargs"].get("errors") == "replace"
+

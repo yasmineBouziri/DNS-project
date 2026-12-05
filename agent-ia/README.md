@@ -145,3 +145,13 @@ Tous les tests s'exécutent en local sans VM ni accès réseau.
 - **Alertes fenêtrées (`source_ip="unknown"`) :** la Tâche 7 agrège les métriques par fenêtres de 15 s et ne fournit pas d'IP source individuelle ; sur ces alertes, l'Agent IA ne propose jamais `block_ip`, uniquement `rate_limit_global` (pour `flood`/`amplification`) et `notify_only`.
 - **Collision potentielle d'`alert_id` entre campagnes Tâche 7 :** `final/src/detect.py` recommence `alert_id` à `ALR-YYYYMMDD-0001` à chaque exécution ; le relais distingue les alertes par leur empreinte complète (`alert_id`, `timestamp`, `score`, `anomaly_type`, `transport`, `target`).
 - **Validation interactive bloquante et reprise :** `agent.py` fonctionne en **mono-instance** (verrou `agent.lock` compatible Windows/Linux) et lit `stdin` (`input()`). En cas d'interruption (`EOFError` ou `NotImplementedError`), il distingue dans `actions.jsonl` les états `decision`, `alert_interrupted` et `alert_completed`, conserve le fichier dans `alertes/` et ne saute au redémarrage que les alertes ayant atteint `alert_completed`.
+
+---
+
+## 9. Intégration dans l'interface graphique (`/ai-agent` et `/pipeline`)
+
+- **Relais explicite depuis l'interface :** permet de relayer soit les résultats historiques (`final/results/lab_alerts/alerts.json`), soit un des scénarios d'exemple, soit les alertes fraîchement produites par le pipeline ou l'onglet *Détection ML* (`relay_alerts.py` avec déduplication SHA-256).
+- **Validation humaine web :** affiche chaque alerte en attente, les propositions contextualisées par protocole (`UDP/53`, `TCP/853`, `TCP/443`), le badge `IP PROTÉGÉE` (`PROTECTED_IPS`), et impose un choix explicite **Approuver** ou **Refuser** par action.
+- **Sécurité dry-run stricte :** toute tentative d'activer `real=True` sur `/api/agent-ia/decide` ou `/api/pipeline/runs/<id>/validate` est rejetée en HTTP `403`.
+- **Reprise et journaux :** affiche en direct les entrées récentes de `actions.jsonl` et `transmission.jsonl`, le compteur de checkpoints validés (`alert_completed`) et les fichiers archivés dans `traitees/`.
+
